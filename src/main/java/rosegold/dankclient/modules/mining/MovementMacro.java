@@ -1,0 +1,318 @@
+package rosegold.dankclient.modules.mining;
+
+import com.google.common.collect.Lists;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+import net.minecraft.client.gui.GuiChat;
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.RayTraceResult;
+import net.minecraft.util.text.ChatType;
+import net.minecraftforge.client.event.ClientChatReceivedEvent;
+import net.minecraftforge.client.event.RenderWorldLastEvent;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.InputEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.opengl.GL11;
+import rosegold.dankclient.DankClient;
+import rosegold.dankclient.config.DankClientConfig;
+import rosegold.dankclient.object.Corner;
+import rosegold.dankclient.object.CornerList;
+import rosegold.dankclient.utils.*;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+public class MovementMacro {
+    public static HashSet<CornerList> allPaths = new HashSet<>();
+    private static boolean enabled = false;
+    private static int index = -1;
+    private enum MovementMacroState {
+        ROTATE,
+        FLY
+    }
+    private static MovementMacroState state = MovementMacroState.ROTATE;
+    private long timestamp;
+    private long lastRotatedTimestamp;
+    private static long resetMineTimestamp;
+    private static long timeUntilReset;
+    private static long startedTimestamp;
+    private final Pattern RESET_MINE_TIME_REGEX = Pattern.compile("You must wait (?:(\\d)m )?(?:(\\d{1,2})s )?to reset mine again.");
+    private final Pattern CBP_ADDED_COLORED_REGEX = Pattern.compile("§7\\(§b§l/CBP§7\\) §aAdded: §7x(\\d+) ([§\\w]+)§d-§fCrate");
+    private static final HashMap<String, Integer> cratesMined = new HashMap<>();
+    private static final String[] crateTypes = {
+            "§bCommon",
+            "§dUn§bCommon",
+            "§cRare",
+            "§dUltra§cRare",
+            "§6Legendary",
+            "§dUltra§6Legendary",
+            "§f§lP§b§lu§f§lr§b§le",
+            "§d§lU§f§ll§d§lt§f§lr§d§la§f§lP§b§lu§f§lr§b§le",
+            "§f§lD§a§la§f§ln§a§lk",
+            "§d§lU§f§ll§d§lt§f§lr§d§la§f§lD§a§la§f§ln§a§lk",
+            "§e§lOG",
+            "§d§lU§f§ll§d§lt§f§lr§d§la§e§lOG",
+            "§5§lM§f§la§5§ls§f§lt§5§le§f§lr§e§lOG",
+            "§6§lImmortal",
+            "§d§lT§f§lh§d§le§f-§a§lD§f§la§a§ln§f§lk§a§le§f§ls§a§lt",
+            "§d§lT§f§lh§d§le§f-§e§l2nd§a§lD§f§la§a§ln§f§lk§a§le§f§ls§a§lt",
+            "§d§lT§f§lh§d§le§f-§b§lMost§a§lD§f§la§a§ln§f§lk§a§le§f§ls§a§lt"
+    };
+
+    @SubscribeEvent
+    public void onKey(InputEvent.KeyInputEvent event) {
+        if (!DankClientConfig.movementMacro) return;
+        int eventKey = Keyboard.getEventKey();
+        if (!Keyboard.getEventKeyState()) {
+            if (KeyBindUtils.isKeybindActive(DankClientConfig.movementMacroKeybind, eventKey)) {
+                enabled = !enabled;
+                ModUtils.sendMessage((enabled ? "Enabled" : "Disabled") + " Movement Macro");
+
+                state = MovementMacroState.ROTATE;
+                index = -1;
+                timeUntilReset = 0;
+                resetMineTimestamp = 0;
+                startedTimestamp = System.currentTimeMillis();
+                cratesMined.clear();
+                KeyBinding.setKeyBindState(DankClient.mc.gameSettings.keyBindForward.getKeyCode(), false);
+                if (DankClientConfig.movementMacroUngrabMouse) {
+                    KeyBindUtils.mouseUnGrabbed(enabled);
+                }
+            }
+            if (KeyBindUtils.isKeybindActive(DankClientConfig.movementMacroAddCornerKeybind, eventKey)) {
+                if (DankClient.mc.objectMouseOver != null && DankClient.mc.objectMouseOver.typeOfHit == RayTraceResult.Type.BLOCK) {
+                    addBlockToPath(DankClient.mc.objectMouseOver.getBlockPos());
+                    saveConfig();
+                } else {
+                    ModUtils.sendMessage("Invalid block!");
+                }
+            }
+        }
+    }
+
+
+    @SubscribeEvent(receiveCanceled = true)
+    public void onChatReceived(ClientChatReceivedEvent event) {
+        if (!DankClientConfig.movementMacro) return;
+        if (event.getType() != ChatType.CHAT) return;
+        String message = StringUtils.removeFormatting(event.getMessage().getUnformattedText());
+        if (message.startsWith("(DankMines) Attempting to reset ")) {
+            resetMineTimestamp = System.currentTimeMillis();
+            timeUntilReset = 180000;
+        } else {
+            Matcher cbpAddedColoredMatcher = CBP_ADDED_COLORED_REGEX.matcher(event.getMessage().getFormattedText().replaceAll("§r", ""));
+            Matcher resetMineTimeMatcher = RESET_MINE_TIME_REGEX.matcher(message);
+
+            if (resetMineTimeMatcher.find()) {
+                int totalSeconds = 0;
+                if (resetMineTimeMatcher.group(1) != null) {
+                    totalSeconds += Integer.parseInt(resetMineTimeMatcher.group(1)) * 60;
+                }
+                if (resetMineTimeMatcher.group(2) != null) {
+                    totalSeconds += Integer.parseInt(resetMineTimeMatcher.group(2));
+                }
+
+                timeUntilReset = totalSeconds * 1000L;
+            }
+
+            if (cbpAddedColoredMatcher.find()) {
+                int crateCount = Integer.parseInt(cbpAddedColoredMatcher.group(1));
+                String crateType = cbpAddedColoredMatcher.group(2);
+
+                if (cratesMined.containsKey(crateType)) {
+                    cratesMined.put(crateType, cratesMined.get(crateType) + crateCount);
+                } else {
+                    System.out.println(crateType + " " + StringUtils.removeFormatting(crateType));
+                    cratesMined.put(crateType, crateCount);
+                }
+            }
+        }
+    }
+
+
+    @SubscribeEvent
+    public void onRenderWorld(RenderWorldLastEvent event) {
+        if (!DankClientConfig.movementMacro) return;
+        CornerList activeList = getActiveList();
+        if (activeList == null) return;
+        if (activeList.corners.isEmpty()) return;
+
+        GlStateManager.blendFunc(770, 771);
+        GlStateManager.enableBlend();
+        GlStateManager.disableTexture2D();
+        GlStateManager.disableDepth();
+        GlStateManager.disableAlpha();
+        GlStateManager.depthMask(false);
+        GlStateManager.disableLighting();
+
+        GL11.glTranslated(-DankClient.mc.getRenderManager().viewerPosX, -DankClient.mc.getRenderManager().viewerPosY, -DankClient.mc.getRenderManager().viewerPosZ);
+        GlStateManager.color(1, 0, 0, 0.5f);
+
+        for (List<BlockPos> blocks : Lists.partition(activeList.corners.values().stream().map(Corner::getBlockPos).collect(Collectors.toList()), 512)) {
+            RenderUtils.renderEspBlocks(blocks);
+        }
+
+        GL11.glTranslated(DankClient.mc.getRenderManager().viewerPosX, DankClient.mc.getRenderManager().viewerPosY, DankClient.mc.getRenderManager().viewerPosZ);
+
+        GlStateManager.enableAlpha();
+        GlStateManager.enableTexture2D();
+        GlStateManager.enableDepth();
+        GlStateManager.depthMask(true);
+        GlStateManager.disableBlend();
+        GlStateManager.enableLighting();
+
+        for (Map.Entry<Integer, Corner> entry : activeList.corners.entrySet()) {
+            RenderUtils.renderWaypointText(entry.getKey().toString(), entry.getValue().getBlockPos(), event.getPartialTicks());
+        }
+    }
+
+    @SubscribeEvent
+    public void onTick(TickEvent.ClientTickEvent event) {
+        if (!DankClientConfig.movementMacro) return;
+        if (!enabled) return;
+        if (event.phase == TickEvent.Phase.START) return;
+        CornerList activeList = getActiveList();
+        if (activeList == null) return;
+        if (activeList.corners.isEmpty()) return;
+
+        if (DankClient.mc.currentScreen != null && !(DankClient.mc.currentScreen instanceof GuiChat)) {
+            KeyBinding.setKeyBindState(DankClient.mc.gameSettings.keyBindForward.getKeyCode(), false);
+            return;
+        }
+
+        int nextIndex = activeList.getNextIndex(index);
+
+        if (!DankClientConfig.movementMacroUnpressForwardsOnCornerTurn) {
+            KeyBinding.setKeyBindState(DankClient.mc.gameSettings.keyBindForward.getKeyCode(), false);
+        }
+        DankClient.mc.player.inventory.currentItem = DankClientConfig.movementMacroPickaxeSlot - 1;
+
+        if (DankClientConfig.movementMacroAutoResetMine && timeUntilReset - (System.currentTimeMillis() - resetMineTimestamp) < 0) {
+            DankClient.mc.player.sendChatMessage("/rm");
+            DankClient.mc.player.sendChatMessage("/rm");
+            resetMineTimestamp = System.currentTimeMillis();
+            timeUntilReset = 180000;
+        }
+
+        switch (state) {
+            case ROTATE:
+                RotationUtils.smoothLook(RotationUtils.getRotation(activeList.corners.get(nextIndex).getBlockPos()), DankClientConfig.movementMacroRotationDelay, true, false);
+                state = MovementMacroState.FLY;
+                timestamp = System.currentTimeMillis();
+                break;
+            case FLY:
+                if (System.currentTimeMillis() - timestamp > DankClientConfig.movementMacroRotationDelay + 100) {
+                    KeyBinding.setKeyBindState(DankClient.mc.gameSettings.keyBindForward.getKeyCode(), true);
+                    double dist = activeList.corners.get(nextIndex).getBlockPos().distanceSq(DankClient.mc.player.getPosition());
+                    if (dist < 9) {
+                        state = MovementMacroState.ROTATE;
+                        timestamp = System.currentTimeMillis();
+                        index = nextIndex;
+                    } else if (dist > 25) {
+                        if (System.currentTimeMillis() - lastRotatedTimestamp > DankClientConfig.movementMacroRotationDelay + DankClientConfig.movementMacroRotationFixDelay) {
+                            lastRotatedTimestamp = System.currentTimeMillis();
+                            RotationUtils.smoothLook(RotationUtils.getRotation(activeList.corners.get(nextIndex).getBlockPos()), DankClientConfig.movementMacroRotationDelay, true, false);
+                        }
+                    }
+                }
+                break;
+        }
+    }
+
+    public static List<String> getMovementMacroData() {
+        List<String> lines = new ArrayList<>();
+
+        if (!DankClientConfig.movementMacro) return lines;
+        if (!enabled) return lines;
+
+        lines.add("Movement Macro State: " + state);
+        lines.add("Index: " + index);
+        lines.add("Time Until Reset Mine: " + StringUtils.millisecondFormatTime(timeUntilReset - (System.currentTimeMillis() - resetMineTimestamp)));
+
+        if (DankClientConfig.movementMacroCrateProfitTracker) {
+            long totalValue = 0;
+            for (Map.Entry<String, Integer> entry : cratesMined.entrySet()) {
+                totalValue += (long) Math.pow(4, Arrays.asList(crateTypes).indexOf(entry.getKey())) * entry.getValue();
+            }
+
+            int index = 0;
+            for (String crateType : crateTypes) {
+                if (cratesMined.containsKey(crateType)) {
+                    lines.add(crateType + "§r§f: " + cratesMined.get(crateType) + " (" + Math.round(Math.pow(4, index) * cratesMined.get(crateType) * 10000f / totalValue) / 100f + "%)");
+                }
+                index++;
+            }
+
+            long goalValue = (long) Math.pow(4, DankClientConfig.movementMacroCalculateProgressToCrate);
+            lines.add(Math.round((double) totalValue / goalValue * 1000d) / 1000d + " " + crateTypes[DankClientConfig.movementMacroCalculateProgressToCrate]);
+        }
+        lines.add("Uptime: " + StringUtils.millisecondFormatTime(System.currentTimeMillis() - startedTimestamp));
+
+        return lines;
+    }
+
+    public static BlockPos addBlockToPath(BlockPos blockPos) {
+        CornerList cornerList = getActiveList();
+
+        if (cornerList != null) {
+            Corner corner = new Corner("", blockPos);
+            if (cornerList.corners.containsValue(corner)) {
+                int i = 0;
+                for (int index : cornerList.corners.keySet()) {
+                    if (cornerList.corners.get(index).equals(corner)) {
+                        i = index;
+                    }
+                }
+
+                cornerList.corners.remove(i);
+                return null;
+            } else {
+                int emptyIndex = cornerList.getEmptyIndex();
+                cornerList.corners.put(emptyIndex, new Corner(emptyIndex + "", blockPos));
+                return blockPos;
+            }
+        }
+
+        return null;
+    }
+
+    private static CornerList getActiveList() {
+        for (CornerList cornerList : allPaths) {
+            if (cornerList.enabled) return cornerList;
+        }
+
+        return null;
+    }
+
+    public static void saveConfig() {
+        try {
+            Files.write(Paths.get("./config/" + DankClient.MODID + "/movementMacroCorners.json"), new Gson().toJson(allPaths).getBytes(StandardCharsets.UTF_8));
+        } catch (IOException ioException) {
+            ioException.printStackTrace();
+            ModUtils.sendMessage("Failed saving Gemstone Macro path!");
+        }
+    }
+
+    public static void loadConfig() {
+        try {
+            Path path = Paths.get("./config/" + DankClient.MODID + "/movementMacroCorners.json");
+            if (new File(path.toUri()).exists()) {
+                allPaths = new Gson().fromJson(new String(Files.readAllBytes(path)), new TypeToken<HashSet<CornerList>>() {
+                }.getType());
+            }
+        } catch (IOException ioException) {
+            ioException.printStackTrace();
+        }
+    }
+}

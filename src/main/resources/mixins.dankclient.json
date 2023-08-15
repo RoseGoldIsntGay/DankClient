@@ -1,0 +1,26 @@
+{
+  "compatibilityLevel": "JAVA_8",
+  "minVersion": "0.7",
+  "package": "rosegold.dankclient.mixin",
+  "refmap": "mixins.dankclient.refmap.json",
+  "injectors": {
+    "maxShiftBy": 5
+  },
+  "mixins": [
+    "ChunkMixin",
+    "EntityLivingBaseMixin",
+    "GuiChatMixin",
+    "GuiScreenMixin",
+    "GuiUtilsMixin",
+    "MinecraftMixin",
+    "ModListMixin",
+    "NetworkManagerMixin"
+  ],
+  "verbose": true,
+  "client": [
+    "GuiIngameMixin",
+    "RenderLivingBaseMixin",
+    "accessors.IEntityPlayerSP",
+    "accessors.IRenderManager"
+  ]
+}
