@@ -329,6 +329,13 @@ public class DankClientConfig extends Config {
         )
         public static boolean customScoreboardHideNormalScoreboard = false;
 
+        @Switch(
+                name = "SunRise Tracker",
+                category = RENDER,
+                subcategory = CUSTOM_SCOREBOARD
+        )
+        public static boolean sunriseTracker = false;
+
     @Switch(
             name = "Auto Fish",
             category = FISHING,
