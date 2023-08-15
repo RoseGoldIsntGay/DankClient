@@ -1,5 +1,6 @@
 package rosegold.dankclient.modules.qol;
 
+import com.google.common.base.Strings;
 import net.minecraft.util.text.ChatType;
 import net.minecraftforge.client.event.ClientChatReceivedEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -50,11 +51,11 @@ public class SunriseTracker {
             return "0";
         }
         int minutes = (int) (timeLeft / 60);
-        int seconds = (int) (timeLeft % 60);
+        String seconds = Long.toString(timeLeft % 60);
         if (minutes == 0) {
-            return Integer.toString(seconds);
+            return seconds;
         }
-        return minutes + ":" + seconds;
+        return minutes + ":" + Strings.padStart(seconds, 2, '0');
     }
 
     public String getSunriseData() {
