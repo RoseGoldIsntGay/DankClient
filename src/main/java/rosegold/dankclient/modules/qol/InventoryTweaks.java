@@ -30,19 +30,24 @@ public class InventoryTweaks {
         if (event.getGuiContainer() instanceof GuiChest) {
             ContainerChest container = (ContainerChest) event.getGuiContainer().inventorySlots;
             String containerName = StringUtils.removeFormatting(container.getLowerChestInventory().getDisplayName().getUnformattedText());
+            int loreIndex = 0;
             switch (containerName) {
                 case "Crate BackPack":
+                    loreIndex = 1;
+                    // fallthrough
+                case "Key BackPack":
                     for (Slot slot : container.inventorySlots) {
                         if (slot.slotNumber > 36) break;
-                        if (slot.getHasStack() && slot.getStack().getItem() == Item.getItemFromBlock(Blocks.CHEST)) {
-                            String amount = getItemLore(slot.getStack(), 1);
+                        if (slot.getHasStack() && (slot.getStack().getItem() == Item.getItemFromBlock(Blocks.CHEST) ||
+                                                   slot.getStack().getItem() == Item.getItemFromBlock(Blocks.TRIPWIRE))) {
+                            String amount = getItemLore(slot.getStack(), loreIndex);
                             if (amount != null && !amount.isEmpty()) {
                                 String finalAmount = amount.replace("§7Amount: §b", "").replace(",", "");
                                 if (!finalAmount.isEmpty()) {
-                                    int crateAmount = Integer.parseInt(finalAmount);
+                                    int itemAmount = Integer.parseInt(finalAmount);
                                     GlStateManager.pushMatrix();
                                     GlStateManager.scale(0.7, 0.7, 0.7);
-                                    DankClient.mc.getRenderItem().renderItemOverlayIntoGUI(DankClient.mc.fontRenderer, slot.getStack(), (int) (slot.xPos / 0.7) + 5, (int) (slot.yPos / 0.7) + 5, formatNumber(crateAmount));
+                                    DankClient.mc.getRenderItem().renderItemOverlayIntoGUI(DankClient.mc.fontRenderer, slot.getStack(), (int) (slot.xPos / 0.7) + 5, (int) (slot.yPos / 0.7) + 5, formatNumber(itemAmount));
                                     GlStateManager.popMatrix();
                                 }
                             }
