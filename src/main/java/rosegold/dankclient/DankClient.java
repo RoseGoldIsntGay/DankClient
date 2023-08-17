@@ -20,10 +20,7 @@ import rosegold.dankclient.modules.fishing.FishingPuzzleSolver;
 import rosegold.dankclient.modules.mining.AutoClicker;
 import rosegold.dankclient.modules.mining.CancelBlockBreak;
 import rosegold.dankclient.modules.mining.MovementMacro;
-import rosegold.dankclient.modules.qol.ChatFilters;
-import rosegold.dankclient.modules.qol.InventoryButtons;
-import rosegold.dankclient.modules.qol.InventoryTweaks;
-import rosegold.dankclient.modules.qol.SunriseTracker;
+import rosegold.dankclient.modules.qol.*;
 import rosegold.dankclient.modules.render.PoseidonLayerESP;
 import rosegold.dankclient.utils.LocationUtils;
 import rosegold.dankclient.utils.ModUtils;
@@ -76,7 +73,8 @@ public class DankClient {
                 new AutoFish(),
                 new PoseidonLayerESP(),
                 new LocationUtils(),
-                new SunriseTracker()
+                new SunriseTracker(),
+                new CrateLuckTracker()
         ));
 
     }
