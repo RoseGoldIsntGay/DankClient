@@ -14,7 +14,7 @@ import java.util.regex.Matcher;
 
 public class CrateLuckTracker {
     public static CrateLuckTracker INSTANCE;
-    private static final Pattern messageRegex = Pattern.compile("\\(Mining\\) CrateLuck Enchant is currently providing (.+) Bonus\\. You currently have an (\\d*\\.?\\d+)% Increased Chance\\.");
+    private static final Pattern messageRegex = Pattern.compile("\\(Mining\\) CrateLuck Enchant is currently providing (.+) Bonus\\. You currently have an ([0-9,]*\\.?\\d+)% Increased Chance\\.");
 
     private long crateLuckTimestamp = 0L;
     private boolean expectMessage = false;
