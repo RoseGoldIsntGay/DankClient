@@ -39,7 +39,7 @@ public class InventoryTweaks {
                     for (Slot slot : container.inventorySlots) {
                         if (slot.slotNumber > 36) break;
                         if (slot.getHasStack() && (slot.getStack().getItem() == Item.getItemFromBlock(Blocks.CHEST) ||
-                                                   slot.getStack().getItem() == Item.getItemFromBlock(Blocks.TRIPWIRE))) {
+                                                   slot.getStack().getItem() == Item.getItemFromBlock(Blocks.TRIPWIRE_HOOK))) {
                             String amount = getItemLore(slot.getStack(), loreIndex);
                             if (amount != null && !amount.isEmpty()) {
                                 String finalAmount = amount.replace("§7Amount: §b", "").replace(",", "");

@@ -20,6 +20,16 @@ public class ChatFilters {
             event.setCanceled(true);
         } else if (DankClientConfig.chatFiltersMuteCrateOpenerMessages && message.startsWith("(COpen) Opened")) {
             event.setCanceled(true);
+        } else if (DankClientConfig.chatFiltersMuteKeyAddedToKBPMessages && message.startsWith("(/KBP) Added: ")) {
+            event.setCanceled(true);
+        } else if (DankClientConfig.chatFiltersMuteMaxRankHasStartedMessages && message.equals("(Rankup) MaxRank Task has Started! Please wait for it to finish")) {
+            event.setCanceled(true);
+        } else if (DankClientConfig.chatFiltersMuteRampageExtendedMessages && message.startsWith("Rampage Enchant has been Extended")) {
+            event.setCanceled(true);
+        } else if (DankClientConfig.chatFiltersMuteFrenzyExtendedMessages && message.startsWith("Frenzy Enchant has been Extended")) {
+            event.setCanceled(true);
+        } else if (DankClientConfig.chatFiltersMuteLuckyMoneyMessages && message.startsWith("(Enchants) LuckyMoney has found")) {
+            event.setCanceled(true);
         }
     }
 }

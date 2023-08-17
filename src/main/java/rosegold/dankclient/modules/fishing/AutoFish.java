@@ -43,7 +43,7 @@ public class AutoFish {
     private final Pattern KBP_ADDED_REGEX = Pattern.compile("\\(/KBP\\) Added: x(\\d+) ([\\w+]+) \\(Crate Key\\)");
     private final HashMap<String, Integer> keysFished = new HashMap<>();
 
-    @SubscribeEvent
+    @SubscribeEvent(receiveCanceled = true)
     public void onChatReceived(ClientChatReceivedEvent event) {
         if (!DankClientConfig.autoFish) return;
         if (event.getType() != ChatType.CHAT) return;

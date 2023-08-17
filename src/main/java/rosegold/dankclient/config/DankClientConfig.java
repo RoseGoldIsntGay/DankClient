@@ -50,14 +50,6 @@ public class DankClientConfig extends Config {
     public static boolean movementMacro = false;
 
         @SuppressWarnings("unused")
-        @HUD(
-                name = "Movement Macro Hud",
-                category = MINING,
-                subcategory = MOVEMENT_MACRO
-        )
-        public MovementMacroHud movementMacroHud = new MovementMacroHud();
-
-        @SuppressWarnings("unused")
         @Page(
                 name = "Movement Macro Routes",
                 description = "Create and select routes",
@@ -152,6 +144,14 @@ public class DankClientConfig extends Config {
                 options = {"Common", "UnCommon", "Rare", "UltraRare", "Legendary", "UltraLegendary", "Pure", "UltraPure", "Dank", "UltraDank", "OG", "UltraOG", "MasterOG", "Immortal", "The-Dankest", "The-2ndDankest", "The-MostDankest"}
         )
         public static int movementMacroCalculateProgressToCrate = 12;
+
+        @SuppressWarnings("unused")
+        @HUD(
+                name = "Movement Macro Hud",
+                category = MINING,
+                subcategory = MOVEMENT_MACRO
+        )
+        public MovementMacroHud movementMacroHud = new MovementMacroHud();
 
     @Switch(
             name = "Cancel Block Break",
@@ -278,6 +278,41 @@ public class DankClientConfig extends Config {
         )
         public static boolean chatFiltersMuteCrateOpenerMessages = false;
 
+        @Switch(
+                name = "Mute Key Added To (/KBP) Messages",
+                category = QOL,
+                subcategory = CHAT_FILTERS
+        )
+        public static boolean chatFiltersMuteKeyAddedToKBPMessages = false;
+
+        @Switch(
+                name = "Mute MaxRank Has Started Messages",
+                category = QOL,
+                subcategory = CHAT_FILTERS
+        )
+        public static boolean chatFiltersMuteMaxRankHasStartedMessages = false;
+
+        @Switch(
+                name = "Mute Rampage Extended Messages",
+                category = QOL,
+                subcategory = CHAT_FILTERS
+        )
+        public static boolean chatFiltersMuteRampageExtendedMessages = false;
+
+        @Switch(
+                name = "Mute Frenzy Extended Messages",
+                category = QOL,
+                subcategory = CHAT_FILTERS
+        )
+        public static boolean chatFiltersMuteFrenzyExtendedMessages = false;
+
+        @Switch(
+                name = "Mute Lucky Money Messages",
+                category = QOL,
+                subcategory = CHAT_FILTERS
+        )
+        public static boolean chatFiltersMuteLuckyMoneyMessages = false;
+
     @Switch(
             name = "Inventory Buttons",
             category = QOL,
@@ -314,14 +349,6 @@ public class DankClientConfig extends Config {
     )
     public static boolean customScoreboard = false;
 
-        @SuppressWarnings("unused")
-        @HUD(
-                name = "Scoreboard Hud",
-                category = RENDER,
-                subcategory = CUSTOM_SCOREBOARD
-        )
-        public ScoreboardHud scoreboardHud = new ScoreboardHud();
-
         @Switch(
                 name = "Hide Normal Scoreboard",
                 category = RENDER,
@@ -334,14 +361,14 @@ public class DankClientConfig extends Config {
                 category = RENDER,
                 subcategory = CUSTOM_SCOREBOARD
         )
-        public static boolean sunriseTracker = false;
+        public static boolean customScoreboardSunriseTracker = false;
 
         @Switch(
                 name = "CrateLuck Tracker",
                 category = RENDER,
                 subcategory = CUSTOM_SCOREBOARD
         )
-        public static boolean crateLuckTracker = false;
+        public static boolean customScoreboardCrateLuckTracker = false;
 
         @Slider(
                 name = "CrateLuck Tracker Seconds Delay",
@@ -349,7 +376,22 @@ public class DankClientConfig extends Config {
                 subcategory = CUSTOM_SCOREBOARD,
                 min = 10, max = 600
         )
-        public static int crateLuckTrackerDelay = 30;
+        public static int customScoreboardCrateLuckTrackerDelay = 30;
+
+        @Switch(
+                name = "Fortune Tracker",
+                category = RENDER,
+                subcategory = CUSTOM_SCOREBOARD
+        )
+        public static boolean customScoreboardFortuneTracker = false;
+
+        @SuppressWarnings("unused")
+        @HUD(
+                name = "Scoreboard Hud",
+                category = RENDER,
+                subcategory = CUSTOM_SCOREBOARD
+        )
+        public ScoreboardHud scoreboardHud = new ScoreboardHud();
 
     @Switch(
             name = "Auto Fish",
@@ -428,14 +470,6 @@ public class DankClientConfig extends Config {
                 subcategory = POSEIDON_LAYER_ESP
         )
         public PoseidonMinimapHud poseidonMinimapHud = new PoseidonMinimapHud();
-
-        @Slider(
-                name = "slider",
-                category = RENDER,
-                subcategory = POSEIDON_LAYER_ESP,
-                min = -50, max = 50
-        )
-        public static int someSlider = 0;
 
     public DankClientConfig() {
         super(new Mod(DankClient.NAME, ModType.UTIL_QOL), DankClient.MODID + ".json");
