@@ -64,8 +64,23 @@ public class DrawUtils {
         GlStateManager.disableBlend();
     }
 
-    public static void drawCircle() {
+    public static void drawCircle(double x, double y, double radius, int segments) {
+        double TWICE_PI = Math.PI*2;
 
+        GL11.glEnable(GL11.GL_BLEND);
+        GL11.glDisable(GL11.GL_TEXTURE_2D);
+
+        bufferBuilder.begin(GL11.GL_TRIANGLE_FAN, DefaultVertexFormats.POSITION);
+        bufferBuilder.pos(x, y, 0).endVertex();
+
+        for(int i = 0; i <= segments; i++) {
+            double angle = (TWICE_PI * i / segments) + Math.toRadians(180);
+            bufferBuilder.pos(x + Math.sin(angle) * radius, y + Math.cos(angle) * radius, 0).endVertex();
+        }
+        tessellator.draw();
+
+        GL11.glEnable(GL11.GL_TEXTURE_2D);
+        GL11.glDisable(GL11.GL_BLEND);
     }
 
     private static void addQuadVertices(double x, double y, double w, double h, int color) {
@@ -87,10 +102,6 @@ public class DrawUtils {
 //            worldRenderer.pos(x, y,0).endVertex();
 //        }
 //    }
-
-    public static void bindColor(float r, float g, float b, float a) {
-        GlStateManager.color(r, g, b, a);
-    }
 
     public static int getRed(int color) {
         return color >> 16 & 0xFF;

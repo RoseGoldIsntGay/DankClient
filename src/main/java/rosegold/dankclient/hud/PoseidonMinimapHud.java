@@ -2,7 +2,6 @@ package rosegold.dankclient.hud;
 
 import cc.polyfrost.oneconfig.hud.Hud;
 import cc.polyfrost.oneconfig.libs.universal.UMatrixStack;
-import cc.polyfrost.oneconfig.renderer.NanoVGHelper;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.Tessellator;
@@ -20,37 +19,25 @@ import rosegold.dankclient.utils.RotationUtils;
 import java.awt.*;
 
 public class PoseidonMinimapHud extends Hud {
-    private final ResourceLocation TEXTURE_MAP_ICONS = new ResourceLocation("textures/map/map_icons.png");
-    private static final Tessellator tessellator = Tessellator.getInstance();
-    private static final BufferBuilder bufferBuilder = tessellator.getBuffer();
-    private static long timestamp;
+    private transient final ResourceLocation TEXTURE_MAP_ICONS = new ResourceLocation("textures/map/map_icons.png");
+    private transient final Tessellator tessellator = Tessellator.getInstance();
+    private transient final BufferBuilder bufferBuilder = tessellator.getBuffer();
 
     @Override
     protected void draw(UMatrixStack matrices, float x, float y, float scale, boolean example) {
         GlStateManager.pushMatrix();
 
-        GL11.glEnable(GL11.GL_SCISSOR_TEST);
-
-        GL11.glScissor(
-                Math.round(x),
-                Math.round(y),
-                Math.round(getWidth(scale, example)),
-                Math.round(getHeight(scale, example))
-        );
-
-        GL11.glDisable(GL11.GL_SCISSOR_TEST);
         DrawUtils.drawRectAbsolute(x, y, x + getWidth(scale, example), y + getHeight(scale, example), new Color(139, 69, 19).getRGB());
         DrawUtils.drawRectOutline(x, y, (int) getWidth(scale, example), (int) getHeight(scale, example), 1, new Color(0, 0, 0).getRGB());
         GlStateManager.color(1, 1, 1, 1);
-        // GL11.glEnable(GL11.GL_SCISSOR_TEST);
 
         GlStateManager.disableDepth();
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         GlStateManager.enableAlpha();
-        GlStateManager.color(1, 1, 1, 1);
 
         Vec2f location = getPlayerLocation();
+        GlStateManager.color(0, 1, 1, 0.5f);
         DankClient.mc.getTextureManager().bindTexture(TEXTURE_MAP_ICONS);
         GlStateManager.translate(x + location.x * getWidth(scale, example), y + location.y * getHeight(scale, example), -0.02f);
         GlStateManager.rotate((getPlayerRotation() * 360) / 16.0f, 0.0f, 0.0f, 1.0f);
@@ -73,6 +60,7 @@ public class PoseidonMinimapHud extends Hud {
 
         GlStateManager.popMatrix();
 
+        GlStateManager.color(1, 1, 1, 1);
         GlStateManager.enableDepth();
         GlStateManager.disableBlend();
         GlStateManager.disableBlend();

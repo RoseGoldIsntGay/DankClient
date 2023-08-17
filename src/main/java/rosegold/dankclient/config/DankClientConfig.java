@@ -337,7 +337,7 @@ public class DankClientConfig extends Config {
         public static boolean sunriseTracker = false;
 
         @Switch(
-                name = "SunRise Tracker",
+                name = "CrateLuck Tracker",
                 category = RENDER,
                 subcategory = CUSTOM_SCOREBOARD
         )
