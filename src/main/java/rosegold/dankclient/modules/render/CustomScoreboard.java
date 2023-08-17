@@ -87,7 +87,10 @@ public class CustomScoreboard {
         crateLuckTimestamp = System.currentTimeMillis();
     }
 
-    public static String getPickaxeFortune() {
+    public static int getPickaxeFortune() {
+        if (DankClient.mc.player == null) return -1;
+        if (DankClient.mc.player.inventory == null) return -1;
+
         for (int hotbarSlot = 0; hotbarSlot < 9; hotbarSlot++) {
             ItemStack itemStack = DankClient.mc.player.inventory.mainInventory.get(hotbarSlot);
             if (itemStack.getItem() == Items.DIAMOND_PICKAXE && itemStack.hasTagCompound()) {
@@ -95,14 +98,14 @@ public class CustomScoreboard {
                 if (tagList != null && tagList.tagCount() > 0) {
                     for (int i = 0; i < tagList.tagCount(); i++) {
                         if (tagList.getStringTagAt(i).startsWith("§7Fortune ")) {
-                            return "Fortune: " + tagList.getStringTagAt(i).substring(10);
+                            return Integer.parseInt(tagList.getStringTagAt(i).substring(10));
                         }
                     }
                 }
             }
         }
 
-        return null;
+        return -1;
     }
 
     private void updateVariance() {

@@ -18,6 +18,7 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 import rosegold.dankclient.DankClient;
 import rosegold.dankclient.config.DankClientConfig;
+import rosegold.dankclient.modules.render.CustomScoreboard;
 import rosegold.dankclient.object.Corner;
 import rosegold.dankclient.object.CornerList;
 import rosegold.dankclient.utils.*;
@@ -69,6 +70,7 @@ public class MovementMacro {
             "§d§lT§f§lh§d§le§f-§e§l2nd§a§lD§f§la§a§ln§f§lk§a§le§f§ls§a§lt",
             "§d§lT§f§lh§d§le§f-§b§lMost§a§lD§f§la§a§ln§f§lk§a§le§f§ls§a§lt"
     };
+    private static int initialFortune;
 
     @SubscribeEvent
     public void onKey(InputEvent.KeyInputEvent event) {
@@ -84,6 +86,7 @@ public class MovementMacro {
                 timeUntilReset = 0;
                 resetMineTimestamp = 0;
                 startedTimestamp = System.currentTimeMillis();
+                initialFortune = CustomScoreboard.getPickaxeFortune();
                 cratesMined.clear();
                 KeyBinding.setKeyBindState(DankClient.mc.gameSettings.keyBindForward.getKeyCode(), false);
                 if (DankClientConfig.movementMacroUngrabMouse) {
@@ -257,6 +260,7 @@ public class MovementMacro {
             long goalValue = (long) Math.pow(4, DankClientConfig.movementMacroCalculateProgressToCrate);
             lines.add(Math.round((double) totalValue / goalValue * 1000d) / 1000d + " " + crateTypes[DankClientConfig.movementMacroCalculateProgressToCrate]);
         }
+        lines.add("Fortune Gained: " + (CustomScoreboard.getPickaxeFortune() - initialFortune));
         lines.add("Uptime: " + StringUtils.millisecondFormatTime(System.currentTimeMillis() - startedTimestamp));
 
         return lines;

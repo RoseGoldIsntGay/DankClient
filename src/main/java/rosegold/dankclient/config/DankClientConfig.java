@@ -313,6 +313,20 @@ public class DankClientConfig extends Config {
         )
         public static boolean chatFiltersMuteLuckyMoneyMessages = false;
 
+        @Switch(
+                name = "Mute Fortune Increased Messages",
+                category = QOL,
+                subcategory = CHAT_FILTERS
+        )
+        public static boolean chatFiltersMuteFortuneIncreasedMessages = false;
+
+        @Switch(
+                name = "Mute Lucky Keys Messages",
+                category = QOL,
+                subcategory = CHAT_FILTERS
+        )
+        public static boolean chatFiltersMuteLuckyKeysMessages = false;
+
     @Switch(
             name = "Inventory Buttons",
             category = QOL,

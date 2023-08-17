@@ -21,9 +21,9 @@ public class ScoreboardHud extends TextHud {
         if (DankClientConfig.customScoreboardCrateLuckTracker)
             lines.add(CustomScoreboard.getCrateLuckData());
         if (DankClientConfig.customScoreboardFortuneTracker) {
-            String fortune = CustomScoreboard.getPickaxeFortune();
-            if (fortune != null) {
-                lines.add(fortune);
+            int fortune = CustomScoreboard.getPickaxeFortune();
+            if (fortune != -1) {
+                lines.add("Fortune: " + fortune);
             }
         }
     }
