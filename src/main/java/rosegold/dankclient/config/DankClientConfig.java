@@ -336,6 +336,21 @@ public class DankClientConfig extends Config {
         )
         public static boolean sunriseTracker = false;
 
+        @Switch(
+                name = "SunRise Tracker",
+                category = RENDER,
+                subcategory = CUSTOM_SCOREBOARD
+        )
+        public static boolean crateLuckTracker = false;
+
+        @Slider(
+                name = "CrateLuck Tracker Seconds Delay",
+                category = RENDER,
+                subcategory = CUSTOM_SCOREBOARD,
+                min = 10, max = 600
+        )
+        public static int crateLuckTrackerDelay = 30;
+
     @Switch(
             name = "Auto Fish",
             category = FISHING,
