@@ -40,6 +40,9 @@ public class DankClientConfig extends Config {
     private transient static final String MOVEMENT_MACRO = "Movement Macro";
     private transient static final String CUSTOM_SCOREBOARD = "Custom Scoreboard";
     private transient static final String POSEIDON_LAYER_ESP = "Poseidon Layer ESP";
+    private transient static final String WEBHOOK = "Webhook";
+    private transient static final String WEBHOOK_CONFIG = "Config";
+    private transient static final String WEBHOOK_FEATURES = "Config";
 
     @Switch(
             name = "Movement Macro",
@@ -484,6 +487,27 @@ public class DankClientConfig extends Config {
                 subcategory = POSEIDON_LAYER_ESP
         )
         public PoseidonMinimapHud poseidonMinimapHud = new PoseidonMinimapHud();
+
+    @Text(
+            name = "URL",
+            category = WEBHOOK,
+            subcategory = WEBHOOK_CONFIG
+    )
+    public static String webhookURL = "";
+
+    @Switch(
+            name = "Outpost Ping",
+            category = WEBHOOK,
+            subcategory = WEBHOOK_FEATURES
+    )
+    public static boolean outpostPing = false;
+
+    @Text(
+            name = "Gang Name",
+            category = WEBHOOK,
+            subcategory = WEBHOOK_FEATURES
+    )
+    public static String outpostPingGang = "";
 
     public DankClientConfig() {
         super(new Mod(DankClient.NAME, ModType.UTIL_QOL), DankClient.MODID + ".json");
