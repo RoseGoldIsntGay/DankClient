@@ -50,13 +50,13 @@ public class WebhookUtils {
 
     public static class Embed {
         public int color;
-        EmbedAuthor author;
+        public EmbedAuthor author;
         public String title;
         public String url;
         public String description;
-        ObjWithUrlString thumbnail;
-        ObjWithUrlString image;
-        EmbedFooter footer;
+        public ObjWithUrlString thumbnail;
+        public ObjWithUrlString image;
+        public EmbedFooter footer;
         public List<Field> fields = new ArrayList<>();
 
         public Embed(int color, String title, String url, String description) {
