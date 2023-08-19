@@ -16,6 +16,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import rosegold.dankclient.DankClient;
 import rosegold.dankclient.config.DankClientConfig;
+import rosegold.dankclient.utils.ItemUtils;
 import rosegold.dankclient.utils.StringUtils;
 
 import java.util.*;
@@ -94,12 +95,9 @@ public class CustomScoreboard {
         for (int hotbarSlot = 0; hotbarSlot < 9; hotbarSlot++) {
             ItemStack itemStack = DankClient.mc.player.inventory.mainInventory.get(hotbarSlot);
             if (itemStack.getItem() == Items.DIAMOND_PICKAXE && itemStack.hasTagCompound()) {
-                NBTTagList tagList = itemStack.getTagCompound().getCompoundTag("display").getTagList("Lore", 8);
-                if (tagList != null && tagList.tagCount() > 0) {
-                    for (int i = 0; i < tagList.tagCount(); i++) {
-                        if (tagList.getStringTagAt(i).startsWith("§7Fortune ")) {
-                            return Integer.parseInt(tagList.getStringTagAt(i).substring(10));
-                        }
+                for (String lore : ItemUtils.getItemLore(itemStack)) {
+                    if (lore.startsWith("§7Fortune ")) {
+                        return Integer.parseInt(lore.substring(10));
                     }
                 }
             }

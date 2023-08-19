@@ -30,7 +30,7 @@ public class ChatFilters {
             event.setCanceled(true);
         } else if (DankClientConfig.chatFiltersMuteLuckyMoneyMessages && message.startsWith("(Enchants) LuckyMoney has found")) {
             event.setCanceled(true);
-        } else if (DankClientConfig.chatFiltersMuteFortuneIncreasedMessages && message.startsWith("(Enchants)") && message.contains(" increased Fortune by ")) {
+        } else if (DankClientConfig.chatFiltersMuteFortuneIncreasedMessages && message.startsWith("(Enchants)") && message.contains(" increased Fortune ")) {
             event.setCanceled(true);
         } else if (DankClientConfig.chatFiltersMuteLuckyKeysMessages && message.startsWith("(Enchants) LuckyKeys has found ")) {
             event.setCanceled(true);

@@ -50,7 +50,7 @@ public class AutoFish {
         String message = StringUtils.removeFormatting(event.getMessage().getUnformattedText());
         Matcher matcher = KBP_ADDED_REGEX.matcher(message);
 
-        if (matcher.find() && matcher.group(1) != null && matcher.group(2) != null) {
+        if (matcher.find()) {
             int keyCount = Integer.parseInt(matcher.group(1));
             String keyType = matcher.group(2);
 
