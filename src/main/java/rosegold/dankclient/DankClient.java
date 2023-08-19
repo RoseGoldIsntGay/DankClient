@@ -23,6 +23,7 @@ import rosegold.dankclient.modules.mining.MovementMacro;
 import rosegold.dankclient.modules.qol.*;
 import rosegold.dankclient.modules.render.CustomScoreboard;
 import rosegold.dankclient.modules.render.PoseidonLayerESP;
+import rosegold.dankclient.modules.webhook.OutpostPing;
 import rosegold.dankclient.utils.LocationUtils;
 import rosegold.dankclient.utils.ModUtils;
 import rosegold.dankclient.utils.RotationUtils;
@@ -60,21 +61,22 @@ public class DankClient {
 
     public DankClient() {
         this.modules = new ArrayList<>(Arrays.asList(
-                this,
-                new CancelBlockBreak(),
-                new AutoClicker(),
-                new PacketLogger(),
-                new FishingPuzzleSolver(),
-                new CopyNBTData(),
-                new ChatFilters(),
-                new InventoryButtons(),
-                new InventoryTweaks(),
-                new MovementMacro(),
-                new RotationUtils(),
-                new AutoFish(),
-                new PoseidonLayerESP(),
-                new LocationUtils(),
-                new CustomScoreboard()
+            this,
+            new CancelBlockBreak(),
+            new AutoClicker(),
+            new PacketLogger(),
+            new FishingPuzzleSolver(),
+            new CopyNBTData(),
+            new ChatFilters(),
+            new InventoryButtons(),
+            new InventoryTweaks(),
+            new MovementMacro(),
+            new RotationUtils(),
+            new AutoFish(),
+            new PoseidonLayerESP(),
+            new LocationUtils(),
+            new CustomScoreboard(),
+            new OutpostPing()
         ));
 
     }
