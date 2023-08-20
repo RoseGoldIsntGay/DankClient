@@ -26,8 +26,6 @@ public class HttpsUtils {
             stream.flush();
             stream.close();
 
-            System.out.println(message);
-            System.out.println(connection.getResponseMessage());
             connection.getInputStream().close(); //I'm not sure why but it doesn't work without getting the InputStream
             connection.disconnect();
             return true;

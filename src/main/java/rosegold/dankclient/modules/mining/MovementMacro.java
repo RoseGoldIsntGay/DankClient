@@ -21,6 +21,7 @@ import rosegold.dankclient.config.DankClientConfig;
 import rosegold.dankclient.modules.render.CustomScoreboard;
 import rosegold.dankclient.object.Corner;
 import rosegold.dankclient.object.CornerList;
+import rosegold.dankclient.object.Macro;
 import rosegold.dankclient.utils.*;
 
 import java.io.File;
@@ -34,9 +35,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-public class MovementMacro {
+public class MovementMacro extends Macro {
+    public static MovementMacro INSTANCE;
     public static HashSet<CornerList> allPaths = new HashSet<>();
-    private static boolean enabled = false;
     private static int index = -1;
     private enum MovementMacroState {
         ROTATE,
@@ -72,26 +73,18 @@ public class MovementMacro {
     };
     private static int initialFortune;
 
+    public MovementMacro() {
+        INSTANCE = this;
+    }
+
     @SubscribeEvent
     public void onKey(InputEvent.KeyInputEvent event) {
         if (!DankClientConfig.movementMacro) return;
         int eventKey = Keyboard.getEventKey();
         if (!Keyboard.getEventKeyState()) {
             if (KeyBindUtils.isKeybindActive(DankClientConfig.movementMacroKeybind, eventKey)) {
-                enabled = !enabled;
+                switchEnabled();
                 ModUtils.sendMessage((enabled ? "Enabled" : "Disabled") + " Movement Macro");
-
-                state = MovementMacroState.ROTATE;
-                index = -1;
-                timeUntilReset = 0;
-                resetMineTimestamp = 0;
-                startedTimestamp = System.currentTimeMillis();
-                initialFortune = CustomScoreboard.getPickaxeFortune();
-                cratesMined.clear();
-                KeyBinding.setKeyBindState(DankClient.mc.gameSettings.keyBindForward.getKeyCode(), false);
-                if (DankClientConfig.movementMacroUngrabMouse) {
-                    KeyBindUtils.mouseUnGrabbed(enabled);
-                }
             }
             if (KeyBindUtils.isKeybindActive(DankClientConfig.movementMacroAddCornerKeybind, eventKey)) {
                 if (DankClient.mc.objectMouseOver != null && DankClient.mc.objectMouseOver.typeOfHit == RayTraceResult.Type.BLOCK) {
@@ -104,6 +97,20 @@ public class MovementMacro {
         }
     }
 
+    @Override
+    protected void resetState() {
+        state = MovementMacroState.ROTATE;
+        index = -1;
+        timeUntilReset = 0;
+        resetMineTimestamp = 0;
+        startedTimestamp = System.currentTimeMillis();
+        initialFortune = CustomScoreboard.getPickaxeFortune();
+        cratesMined.clear();
+        KeyBinding.setKeyBindState(DankClient.mc.gameSettings.keyBindForward.getKeyCode(), false);
+        if (DankClientConfig.movementMacroUngrabMouse) {
+            KeyBindUtils.mouseUnGrabbed(enabled);
+        }
+    }
 
     @SubscribeEvent(receiveCanceled = true)
     public void onChatReceived(ClientChatReceivedEvent event) {
@@ -237,7 +244,7 @@ public class MovementMacro {
         List<String> lines = new ArrayList<>();
 
         if (!DankClientConfig.movementMacro) return lines;
-        if (!enabled) return lines;
+        if (!INSTANCE.enabled) return lines;
 
         lines.add("Movement Macro State: " + state);
         lines.add("Index: " + index);
