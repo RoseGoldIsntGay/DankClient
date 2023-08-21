@@ -495,6 +495,13 @@ public class DankClientConfig extends Config {
     )
     public static String webhookURL = "";
 
+        @Text(
+                name = "Discord Id To Ping",
+                category = WEBHOOK,
+                subcategory = WEBHOOK_CONFIG
+        )
+        public static String discordId = "";
+
         @Switch(
                 name = "Outpost Ping",
                 category = WEBHOOK,

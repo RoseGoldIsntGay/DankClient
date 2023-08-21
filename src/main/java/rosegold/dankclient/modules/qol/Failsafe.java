@@ -17,6 +17,7 @@ public class Failsafe {
     public Failsafe() {
         webhook.username = "DankClient";
         webhook.avatar_url = "https://cdn.discordapp.com/attachments/1135969635821436988/1142512610495975555/image.png";
+        if (!DankClientConfig.discordId.isEmpty()) webhook.content = "<@" + DankClientConfig.discordId + ">";
     }
 
     @SubscribeEvent
@@ -39,11 +40,12 @@ public class Failsafe {
         }
     }
 
-    private void sendWebhook(String failsafe_name) {
+    private void sendWebhook(String failsafeName) {
         if (DankClientConfig.webhookURL.isEmpty()) return;
+        if (!DankClientConfig.discordId.isEmpty()) webhook.content = "<@" + DankClientConfig.discordId + ">";
         webhook.embeds.clear();
-        WebhookUtils.Embed embed = new WebhookUtils.Embed(16711680, failsafe_name, "", "");
-        embed.fields.add(new WebhookUtils.Field("Failsafe", failsafe_name, true));
+        WebhookUtils.Embed embed = new WebhookUtils.Embed(16711680, failsafeName, "", "");
+        embed.fields.add(new WebhookUtils.Field("Failsafe", failsafeName, true));
         embed.fields.add(new WebhookUtils.Field("Status", "FUCKED", true));
         webhook.embeds.add(embed);
         Multithreading.runAsync(() -> {
