@@ -18,6 +18,7 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 import org.lwjgl.input.Keyboard;
 import rosegold.dankclient.DankClient;
 import rosegold.dankclient.config.DankClientConfig;
+import rosegold.dankclient.object.Macro;
 import rosegold.dankclient.utils.FontUtils;
 import rosegold.dankclient.utils.KeyBindUtils;
 import rosegold.dankclient.utils.ModUtils;
@@ -28,7 +29,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class AutoFish {
+public class AutoFish extends Macro {
     private enum AutoFishState {
         THROWING,
         IN_WATER,
@@ -39,7 +40,7 @@ public class AutoFish {
     private boolean fishDetected;
     private long timestamp;
     private long startedTimestamp;
-    private boolean enabled;
+    //private boolean enabled;
     private final Pattern KBP_ADDED_REGEX = Pattern.compile("\\(/KBP\\) Added: x(\\d+) ([\\w+]+) \\(Crate Key\\)");
     private final HashMap<String, Integer> keysFished = new HashMap<>();
 
@@ -77,18 +78,22 @@ public class AutoFish {
         int eventKey = Keyboard.getEventKey();
         if (!Keyboard.getEventKeyState()) {
             if (KeyBindUtils.isKeybindActive(DankClientConfig.autoFishKeybind, eventKey)) {
-                enabled = !enabled;
+                switchEnabled();
                 ModUtils.sendMessage((enabled ? "Enabled" : "Disabled") + " Auto Fish");
-                if (DankClientConfig.autoFishUngrabMouse) {
-                    KeyBindUtils.mouseUnGrabbed(enabled);
-                }
-                startedTimestamp = System.currentTimeMillis();
-                keysFished.clear();
-                fishDetected = false;
-                timestamp = 0;
-                autoFishState = AutoFishState.THROWING;
             }
         }
+    }
+
+    @Override
+    protected void resetState() {
+        if (DankClientConfig.autoFishUngrabMouse) {
+            KeyBindUtils.mouseUnGrabbed(enabled);
+        }
+        startedTimestamp = System.currentTimeMillis();
+        keysFished.clear();
+        fishDetected = false;
+        timestamp = 0;
+        autoFishState = AutoFishState.THROWING;
     }
 
     @SubscribeEvent

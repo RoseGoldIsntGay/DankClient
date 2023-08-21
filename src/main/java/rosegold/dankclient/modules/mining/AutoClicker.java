@@ -10,14 +10,12 @@ import org.lwjgl.input.Keyboard;
 import rosegold.dankclient.DankClient;
 import rosegold.dankclient.config.DankClientConfig;
 import rosegold.dankclient.events.MillisecondEvent;
+import rosegold.dankclient.object.Macro;
 import rosegold.dankclient.utils.KeyBindUtils;
 import rosegold.dankclient.utils.ModUtils;
 
-import java.util.ArrayList;
-
-public class AutoClicker {
+public class AutoClicker extends Macro {
     private long timestamp = 0;
-    private boolean enabled = false;
 
     @SubscribeEvent
     public void onKey(InputEvent.KeyInputEvent event) {
@@ -25,10 +23,15 @@ public class AutoClicker {
         int eventKey = Keyboard.getEventKey();
         if (!Keyboard.getEventKeyState()) {
             if (KeyBindUtils.isKeybindActive(DankClientConfig.autoClickerKeybind, eventKey)) {
-                enabled = !enabled;
+                switchEnabled();
                 ModUtils.sendMessage((enabled ? "Enabled" : "Disabled") + " Auto Clicker");
             }
         }
+    }
+
+    @Override
+    protected void resetState() {
+        // nothing to reset in here I guess
     }
 
     @SubscribeEvent

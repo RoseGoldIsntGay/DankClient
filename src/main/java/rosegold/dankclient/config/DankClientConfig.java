@@ -495,19 +495,26 @@ public class DankClientConfig extends Config {
     )
     public static String webhookURL = "";
 
-    @Switch(
-            name = "Outpost Ping",
-            category = WEBHOOK,
-            subcategory = WEBHOOK_FEATURES
-    )
-    public static boolean outpostPing = false;
+        @Switch(
+                name = "Outpost Ping",
+                category = WEBHOOK,
+                subcategory = WEBHOOK_FEATURES
+        )
+        public static boolean outpostPing = false;
 
-    @Text(
-            name = "Gang Name",
-            category = WEBHOOK,
-            subcategory = WEBHOOK_FEATURES
-    )
-    public static String outpostPingGang = "";
+        @Switch(
+                name = "Macro Failsafe",
+                category = WEBHOOK,
+                subcategory = WEBHOOK_FEATURES
+        )
+        public static boolean macroFailsafe = false;
+
+        @Text(
+                name = "Gang Name",
+                category = WEBHOOK,
+                subcategory = WEBHOOK_FEATURES
+        )
+        public static String outpostPingGang = "";
 
     public DankClientConfig() {
         super(new Mod(DankClient.NAME, ModType.UTIL_QOL), DankClient.MODID + ".json");
