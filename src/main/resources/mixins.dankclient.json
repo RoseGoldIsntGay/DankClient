@@ -14,10 +14,12 @@
     "GuiUtilsMixin",
     "MinecraftMixin",
     "ModListMixin",
-    "NetworkManagerMixin"
+    "NetworkManagerMixin",
+    "WorldInfoMixin"
   ],
   "verbose": true,
   "client": [
+    "BlockRendererDispatcherMixin",
     "GuiIngameMixin",
     "RenderLivingBaseMixin",
     "accessors.IEntityPlayerSP",
