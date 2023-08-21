@@ -143,7 +143,6 @@ public class MovementMacro extends Macro {
                 if (cratesMined.containsKey(crateType)) {
                     cratesMined.put(crateType, cratesMined.get(crateType) + crateCount);
                 } else {
-                    System.out.println(crateType + " " + StringUtils.removeFormatting(crateType));
                     cratesMined.put(crateType, crateCount);
                 }
             }

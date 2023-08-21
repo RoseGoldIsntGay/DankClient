@@ -35,5 +35,9 @@ public class ChatFilters {
         } else if (DankClientConfig.chatFiltersMuteLuckyKeysMessages && message.startsWith("(Enchants) LuckyKeys has found ")) {
             event.setCanceled(true);
         }
+
+        if (message.contains("Dankest")) {
+            System.out.println(message + ": " + event.getMessage().getFormattedText());
+        }
     }
 }
