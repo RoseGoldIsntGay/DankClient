@@ -11,7 +11,29 @@ import rosegold.dankclient.utils.HttpsUtils;
 import rosegold.dankclient.utils.ModUtils;
 import rosegold.dankclient.utils.WebhookUtils;
 
+import java.util.Arrays;
+
 public class Failsafe {
+    enum FailsafeType {
+        TELEPORT(
+                new WebhookUtils.Embed(
+                        16711680,
+                        "Teleport",
+                        "",
+                        ""
+                )
+        );
+
+        private final WebhookUtils.Embed embed;
+
+        public WebhookUtils.Embed getEmbed() {
+            return embed;
+        }
+
+        FailsafeType(WebhookUtils.Embed embed) {
+            this.embed = embed;
+        }
+    }
     WebhookUtils webhook = new WebhookUtils();
 
     public Failsafe() {
@@ -34,19 +56,24 @@ public class Failsafe {
             }
 
             if (hadRunningMacros) {
+                SPacketPlayerPosLook packetPlayerPosLook = (SPacketPlayerPosLook) event.packet;
                 ModUtils.sendMessage("Failsafe!!!!! You were either teleported or your looking angles were changed!");
-                sendWebhook("Teleport");
+                sendWebhook(FailsafeType.TELEPORT,
+                        new WebhookUtils.Field("Position Before", DankClient.mc.player.posX + ", " + DankClient.mc.player.posY + ", " + DankClient.mc.player.posZ, true),
+                        new WebhookUtils.Field("Position After", packetPlayerPosLook.getX() + ", " + packetPlayerPosLook.getY() + ", " + packetPlayerPosLook.getZ(), true)
+                );
             }
         }
     }
 
-    private void sendWebhook(String failsafeName) {
+    private void sendWebhook(FailsafeType failsafeType, WebhookUtils.Field... fields) {
         if (DankClientConfig.webhookURL.isEmpty()) return;
         if (!DankClientConfig.discordId.isEmpty()) webhook.content = "<@" + DankClientConfig.discordId + ">";
         webhook.embeds.clear();
-        WebhookUtils.Embed embed = new WebhookUtils.Embed(16711680, failsafeName, "", "");
-        embed.fields.add(new WebhookUtils.Field("Failsafe", failsafeName, true));
-        embed.fields.add(new WebhookUtils.Field("Status", "FUCKED", true));
+
+        WebhookUtils.Embed embed = failsafeType.getEmbed();
+        embed.fields.addAll(Arrays.asList(fields));
+
         webhook.embeds.add(embed);
         Multithreading.runAsync(() -> {
             HttpsUtils https = new HttpsUtils(DankClientConfig.webhookURL);
