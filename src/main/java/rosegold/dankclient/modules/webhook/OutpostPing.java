@@ -18,6 +18,7 @@ public class OutpostPing {
     public OutpostPing() {
         webhook.username = "DankClient";
         webhook.avatar_url = "https://cdn.discordapp.com/attachments/1135969635821436988/1142512610495975555/image.png";
+        if (!DankClientConfig.discordId.isEmpty()) webhook.content = "<@" + DankClientConfig.discordId + ">";
     }
 
     @SubscribeEvent
@@ -41,15 +42,16 @@ public class OutpostPing {
     }
 
     private void sendWebhook(String enemy, String enemy_gang, String outpost, String gang) {
+        if (!DankClientConfig.discordId.isEmpty()) webhook.content = "<@" + DankClientConfig.discordId + ">";
+        webhook.embeds.clear();
+        WebhookUtils.Embed embed = new WebhookUtils.Embed(16711680, outpost + " Outpost", "", "");
+        embed.fields.add(new WebhookUtils.Field("Enemy", enemy, true));
+        embed.fields.add(new WebhookUtils.Field("Enemy Gang", enemy_gang, true));
+        embed.fields.add(new WebhookUtils.Field("Outpost", outpost, false));
+        embed.fields.add(new WebhookUtils.Field("Your Gang", gang, true));
+        webhook.embeds.add(embed);
+
         Multithreading.runAsync(() -> {
-            webhook.embeds.clear();
-            WebhookUtils.Embed embed = new WebhookUtils.Embed(16711680, outpost + " Outpost", "", "");
-            embed.fields.add(new WebhookUtils.Field("Enemy", enemy, true));
-            embed.fields.add(new WebhookUtils.Field("Enemy Gang", enemy_gang, true));
-            embed.fields.add(new WebhookUtils.Field("\u200b", "\u200b", false));
-            embed.fields.add(new WebhookUtils.Field("Outpost", outpost, true));
-            embed.fields.add(new WebhookUtils.Field("Your Gang", gang, true));
-            webhook.embeds.add(embed);
             HttpsUtils https = new HttpsUtils(DankClientConfig.webhookURL);
             webhook.sendWebhook(https);
         });
