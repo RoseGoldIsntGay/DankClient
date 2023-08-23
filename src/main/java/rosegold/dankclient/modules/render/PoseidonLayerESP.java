@@ -49,7 +49,7 @@ public class PoseidonLayerESP {
         if (event.getEntity() instanceof EntityArmorStand) {
             EntityArmorStand entityArmorStand = (EntityArmorStand) event.getEntity();
             if (matchHeldItem(entityArmorStand, Item.getItemFromBlock(Blocks.REDSTONE_BLOCK), Item.getItemFromBlock(Blocks.EMERALD_BLOCK), Item.getItemFromBlock(Blocks.SEA_LANTERN))) {
-                event.setCanceled(true);
+                DankClient.mc.world.removeEntityFromWorld(entityArmorStand.getEntityId());
             }
         }
     }

@@ -46,6 +46,9 @@ public class Failsafe {
     public void onPacketReceived(PacketReceivedEvent event) {
         if (!DankClientConfig.macroFailsafe) return;
         if (event.packet instanceof SPacketPlayerPosLook) {
+            SPacketPlayerPosLook packetPlayerPosLook = (SPacketPlayerPosLook) event.packet;
+            // dont trigger failsafe on lagback
+            if (DankClient.mc.player.posY == packetPlayerPosLook.getY()) return;
             boolean hadRunningMacros = false;
 
             for (Macro macro : DankClient.macros) {
@@ -56,7 +59,6 @@ public class Failsafe {
             }
 
             if (hadRunningMacros) {
-                SPacketPlayerPosLook packetPlayerPosLook = (SPacketPlayerPosLook) event.packet;
                 ModUtils.sendMessage("Failsafe!!!!! You were either teleported or your looking angles were changed!");
                 sendWebhook(FailsafeType.TELEPORT,
                         new WebhookUtils.Field("Position Before", DankClient.mc.player.posX + ", " + DankClient.mc.player.posY + ", " + DankClient.mc.player.posZ, true),
@@ -72,6 +74,7 @@ public class Failsafe {
         webhook.embeds.clear();
 
         WebhookUtils.Embed embed = failsafeType.getEmbed();
+        embed.fields.clear();
         embed.fields.addAll(Arrays.asList(fields));
 
         webhook.embeds.add(embed);
