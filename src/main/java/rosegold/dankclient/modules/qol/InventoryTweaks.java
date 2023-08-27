@@ -50,7 +50,10 @@ public class InventoryTweaks {
                             if (amount != null && !amount.isEmpty()) {
                                 String finalAmount = amount.replace("§7Amount: §b", "").replace(",", "");
                                 if (!finalAmount.isEmpty()) {
-                                    int itemAmount = Integer.parseInt(finalAmount);
+                                    int itemAmount;
+                                    try { itemAmount = Integer.parseInt(finalAmount); }
+                                    catch (NumberFormatException e) { continue; }
+
                                     GlStateManager.pushMatrix();
                                     GlStateManager.scale(0.7, 0.7, 0.7);
                                     DankClient.mc.getRenderItem().renderItemOverlayIntoGUI(DankClient.mc.fontRenderer, slot.getStack(), (int) (slot.xPos / 0.7) + 5, (int) (slot.yPos / 0.7) + 5, formatNumber(itemAmount));
