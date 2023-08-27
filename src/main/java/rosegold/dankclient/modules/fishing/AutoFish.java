@@ -5,7 +5,6 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.projectile.EntityFishHook;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.util.EnumHand;
-import net.minecraft.util.Tuple;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.text.ChatType;
@@ -117,6 +116,7 @@ public class AutoFish extends Macro {
     public void onTick(TickEvent.ClientTickEvent event) {
         if (!DankClientConfig.autoFish) return;
         if (!enabled) return;
+        if (DankClient.mc.currentScreen != null) return;
         if (event.phase == TickEvent.Phase.START) return;
 
         DankClient.mc.player.inventory.currentItem = DankClientConfig.autoFishRodSlot - 1;

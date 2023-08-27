@@ -11,6 +11,7 @@ import net.minecraft.init.Blocks;
 import net.minecraft.inventory.ContainerChest;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.Tuple;
 import net.minecraftforge.client.event.GuiScreenEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import rosegold.dankclient.DankClient;
@@ -19,12 +20,14 @@ import rosegold.dankclient.events.ButtonsDrawnEvent;
 import rosegold.dankclient.utils.DevUtils;
 import rosegold.dankclient.utils.StringUtils;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class InventoryButtons {
-    private final Pattern PET_NAME_LEVEL_REGEX = Pattern.compile("([\\w ]+) Pet \\(Level (\\d+)\\)");
+    private final Pattern PET_NAME_LEVEL_REGEX = Pattern.compile("([\\w -+]+) Pet \\(Level (\\d+)\\)");
 
     @SubscribeEvent
     public void onGuiRender(ButtonsDrawnEvent event) {
@@ -82,7 +85,7 @@ public class InventoryButtons {
                 case 400:
                     if (screen instanceof GuiChest) {
                         ContainerChest container = (ContainerChest) ((GuiChest) screen).inventorySlots;
-                        StringBuilder stringBuilder = new StringBuilder();
+                        ArrayList<Tuple<String, Integer>> pets = new ArrayList<>();
 
                         for (Slot slot : container.inventorySlots) {
                             if (!slot.getHasStack()) continue;
@@ -92,8 +95,15 @@ public class InventoryButtons {
                                 String petName = matcher.group(1);
                                 String petLevel = matcher.group(2);
 
-                                stringBuilder.append(petName).append(" (Level ").append(petLevel).append(")\n");
+                                pets.add(new Tuple<>(petName, Integer.valueOf(petLevel)));
                             }
+                        }
+
+                        pets.sort(Comparator.comparing(Tuple::getFirst));
+
+                        StringBuilder stringBuilder = new StringBuilder();
+                        for (Tuple<String, Integer> tuple : pets) {
+                            stringBuilder.append(tuple.getFirst()).append(" (Level ").append(tuple.getSecond()).append(")\n");
                         }
 
                         DevUtils.writeToClipboard(stringBuilder.toString(), "Copied Pet List To Clipboard!");
