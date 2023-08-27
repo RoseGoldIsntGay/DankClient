@@ -3,7 +3,6 @@ package rosegold.dankclient.modules.mining;
 import com.google.common.collect.Lists;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-import net.minecraft.client.gui.GuiChat;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.util.math.BlockPos;
@@ -194,11 +193,6 @@ public class MovementMacro extends Macro {
         CornerList activeList = getActiveList();
         if (activeList == null) return;
         if (activeList.corners.isEmpty()) return;
-
-        if (DankClient.mc.currentScreen != null && !(DankClient.mc.currentScreen instanceof GuiChat)) {
-            KeyBinding.setKeyBindState(DankClient.mc.gameSettings.keyBindForward.getKeyCode(), false);
-            return;
-        }
 
         int nextIndex = activeList.getNextIndex(index);
 

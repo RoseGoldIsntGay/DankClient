@@ -20,6 +20,7 @@
   "verbose": true,
   "client": [
     "BlockRendererDispatcherMixin",
+    "EntityPlayerSPMixin",
     "GuiIngameMixin",
     "RenderLivingBaseMixin",
     "accessors.IEntityPlayerSP",

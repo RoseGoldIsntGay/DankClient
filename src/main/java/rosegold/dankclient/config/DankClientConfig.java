@@ -44,6 +44,8 @@ public class DankClientConfig extends Config {
     private transient static final String WEBHOOK_CONFIG = "Config";
     private transient static final String WEBHOOK_FEATURES = "Config";
     private transient static final String DARK_MODE = "Dark Mode";
+    private transient static final String MOVEMENT = "Movement";
+    private transient static final String INVENTORY_WALK = "Inventory Walk";
 
     @Switch(
             name = "Movement Macro",
@@ -530,6 +532,13 @@ public class DankClientConfig extends Config {
             subcategory = DARK_MODE
     )
     public static boolean darkMode = false;
+
+    @Switch(
+            name = "Inventory Walk",
+            category = MOVEMENT,
+            subcategory = INVENTORY_WALK
+    )
+    public static boolean inventoryWalk = false;
 
     public DankClientConfig() {
         super(new Mod(DankClient.NAME, ModType.UTIL_QOL), DankClient.MODID + ".json");

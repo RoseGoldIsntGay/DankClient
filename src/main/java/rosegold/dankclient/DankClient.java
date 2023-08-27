@@ -20,6 +20,7 @@ import rosegold.dankclient.modules.fishing.FishingPuzzleSolver;
 import rosegold.dankclient.modules.mining.AutoClicker;
 import rosegold.dankclient.modules.mining.CancelBlockBreak;
 import rosegold.dankclient.modules.mining.MovementMacro;
+import rosegold.dankclient.modules.movement.InventoryWalk;
 import rosegold.dankclient.modules.qol.*;
 import rosegold.dankclient.modules.render.CustomScoreboard;
 import rosegold.dankclient.modules.render.PoseidonLayerESP;
@@ -82,7 +83,8 @@ public class DankClient {
                 new LocationUtils(),
                 new CustomScoreboard(),
                 new OutpostPing(),
-                new Failsafe()
+                new Failsafe(),
+                new InventoryWalk()
         ));
 
         this.modules.addAll(macros);

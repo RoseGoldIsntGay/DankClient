@@ -117,7 +117,6 @@ public class AutoFish extends Macro {
     public void onTick(TickEvent.ClientTickEvent event) {
         if (!DankClientConfig.autoFish) return;
         if (!enabled) return;
-        if (DankClient.mc.currentScreen != null) return;
         if (event.phase == TickEvent.Phase.START) return;
 
         DankClient.mc.player.inventory.currentItem = DankClientConfig.autoFishRodSlot - 1;
