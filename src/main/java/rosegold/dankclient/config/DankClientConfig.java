@@ -26,6 +26,7 @@ public class DankClientConfig extends Config {
     private transient static final String FISHING = "Fishing";
     private transient static final String RENDER = "Render";
     private transient static final String QOL = "QoL";
+    private transient static final String WEBHOOK = "Webhook";
 
     private transient static final String CANCEL_BLOCK_BREAK = "Cancel Block Break";
     private transient static final String AUTO_CLICKER = "Auto Clicker";
@@ -40,7 +41,6 @@ public class DankClientConfig extends Config {
     private transient static final String MOVEMENT_MACRO = "Movement Macro";
     private transient static final String CUSTOM_SCOREBOARD = "Custom Scoreboard";
     private transient static final String POSEIDON_LAYER_ESP = "Poseidon Layer ESP";
-    private transient static final String WEBHOOK = "Webhook";
     private transient static final String WEBHOOK_CONFIG = "Config";
     private transient static final String WEBHOOK_FEATURES = "Config";
     private transient static final String DARK_MODE = "Dark Mode";
@@ -523,6 +523,13 @@ public class DankClientConfig extends Config {
                 subcategory = WEBHOOK_FEATURES
         )
         public static String outpostPingGang = "";
+
+        @Switch(
+                name = "Movement Macro Recap",
+                category = WEBHOOK,
+                subcategory = WEBHOOK_FEATURES
+        )
+        public static boolean movementMacroRecap = false;
 
     @Switch(
             name = "Dark Mode",
