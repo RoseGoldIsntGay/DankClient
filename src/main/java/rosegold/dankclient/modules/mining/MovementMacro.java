@@ -25,6 +25,7 @@ import rosegold.dankclient.utils.*;
 
 import java.io.File;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -48,6 +49,9 @@ public class MovementMacro extends Macro {
     private static long resetMineTimestamp;
     private static long timeUntilReset;
     private static long startedTimestamp;
+    private static BigDecimal moneyGained;
+    private static BigDecimal moneySpent;
+    private static BigDecimal randomMoneyGained;
     private final Pattern RESET_MINE_TIME_REGEX = Pattern.compile("You must wait (?:(\\d)m )?(?:(\\d{1,2})s )?to reset mine again.");
     private final Pattern CBP_ADDED_COLORED_REGEX = Pattern.compile("§7\\(§b§l/CBP§7\\) §aAdded: §7x(\\d+) ([§\\w]+)§d-§fCrate");
     private static final HashMap<String, Integer> cratesMined = new HashMap<>();
@@ -104,6 +108,9 @@ public class MovementMacro extends Macro {
         resetMineTimestamp = 0;
         startedTimestamp = System.currentTimeMillis();
         initialFortune = CustomScoreboard.getPickaxeFortune();
+        moneyGained = BigDecimal.ZERO;
+        moneySpent = BigDecimal.ZERO;
+        randomMoneyGained = BigDecimal.ZERO;
         cratesMined.clear();
         KeyBinding.setKeyBindState(DankClient.mc.gameSettings.keyBindForward.getKeyCode(), false);
         if (DankClientConfig.movementMacroUngrabMouse) {
@@ -189,6 +196,7 @@ public class MovementMacro extends Macro {
     public void onTick(TickEvent.ClientTickEvent event) {
         if (!DankClientConfig.movementMacro) return;
         if (!enabled) return;
+        if (DankClient.mc.player == null) return;
         if (event.phase == TickEvent.Phase.START) return;
         CornerList activeList = getActiveList();
         if (activeList == null) return;
@@ -233,6 +241,30 @@ public class MovementMacro extends Macro {
         }
     }
 
+    public static void minuteRecap(BigDecimal money, String tokens, String crates, String keys, String blocks) {
+        if (!DankClientConfig.movementMacro) return;
+        if (!INSTANCE.enabled) return;
+        if (DankClient.mc.player == null) return;
+
+        moneyGained = moneyGained.add(money);
+    }
+
+    public static void rankupMoneySpent(BigDecimal money) {
+        if (!DankClientConfig.movementMacro) return;
+        if (!INSTANCE.enabled) return;
+        if (DankClient.mc.player == null) return;
+
+        moneySpent = moneySpent.add(money);
+    }
+
+    public static void randomMoneyGained(BigDecimal money) {
+        if (!DankClientConfig.movementMacro) return;
+        if (!INSTANCE.enabled) return;
+        if (DankClient.mc.player == null) return;
+
+        randomMoneyGained = randomMoneyGained.add(money);
+    }
+
     public static List<String> getMovementMacroData() {
         List<String> lines = new ArrayList<>();
 
@@ -262,6 +294,15 @@ public class MovementMacro extends Macro {
         }
         lines.add("Fortune Gained: " + (CustomScoreboard.getPickaxeFortune() - initialFortune));
         lines.add("Uptime: " + StringUtils.millisecondFormatTime(System.currentTimeMillis() - startedTimestamp));
+        if (!moneyGained.equals(BigDecimal.ZERO)) {
+            lines.add("Money Gained: " + StringUtils.truncateNumber(moneyGained.toString()));
+        }
+        if (!randomMoneyGained.equals(BigDecimal.ZERO)) {
+            lines.add("Random Money Gained: " + StringUtils.truncateNumber(randomMoneyGained.toString()));
+        }
+        if (!moneySpent.equals(BigDecimal.ZERO)) {
+            lines.add("Auto Rankup Money Spent: " + StringUtils.truncateNumber(moneySpent.toString()));
+        }
 
         return lines;
     }

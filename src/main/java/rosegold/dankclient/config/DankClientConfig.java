@@ -333,6 +333,13 @@ public class DankClientConfig extends Config {
         )
         public static boolean chatFiltersMuteLuckyKeysMessages = false;
 
+        @Switch(
+                name = "Truncate Money Messages",
+                category = QOL,
+                subcategory = CHAT_FILTERS
+        )
+        public static boolean chatFiltersTruncateMoneyMessages = false;
+
     @Switch(
             name = "Inventory Buttons",
             category = QOL,
