@@ -17,10 +17,13 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 import rosegold.dankclient.DankClient;
 import rosegold.dankclient.config.DankClientConfig;
+import rosegold.dankclient.modules.qol.MovementMacroRecapLogger;
 import rosegold.dankclient.modules.render.CustomScoreboard;
+import rosegold.dankclient.modules.webhook.MovementMacroWebhook;
 import rosegold.dankclient.object.Corner;
 import rosegold.dankclient.object.CornerList;
 import rosegold.dankclient.object.Macro;
+import rosegold.dankclient.object.MovementRecap;
 import rosegold.dankclient.utils.*;
 
 import java.io.File;
@@ -41,17 +44,17 @@ public class MovementMacro extends Macro {
     private static int index = -1;
     private enum MovementMacroState {
         ROTATE,
-        FLY
+        FLY,
+        PAUSED;
+
+        public boolean forced = false;
     }
     private static MovementMacroState state = MovementMacroState.ROTATE;
     private long timestamp;
     private long lastRotatedTimestamp;
     private static long resetMineTimestamp;
     private static long timeUntilReset;
-    private static long startedTimestamp;
-    private static BigDecimal moneyGained;
-    private static BigDecimal moneySpent;
-    private static BigDecimal randomMoneyGained;
+    private static MovementRecap session = new MovementRecap();
     private final Pattern RESET_MINE_TIME_REGEX = Pattern.compile("You must wait (?:(\\d)m )?(?:(\\d{1,2})s )?to reset mine again.");
     private final Pattern CBP_ADDED_COLORED_REGEX = Pattern.compile("§7\\(§b§l/CBP§7\\) §aAdded: §7x(\\d+) ([§\\w]+)§d-§fCrate");
     private static final HashMap<String, Integer> cratesMined = new HashMap<>();
@@ -74,7 +77,6 @@ public class MovementMacro extends Macro {
             "§d§lT§f§lh§d§le§f-§e§l2nd§a§lD§f§la§a§ln§f§lk§a§le§f§ls§a§lt",
             "§d§lT§f§lh§d§le§f-§b§lMost§a§lD§f§la§a§ln§f§lk§a§le§f§ls§a§lt"
     };
-    private static int initialFortune;
 
     public MovementMacro() {
         INSTANCE = this;
@@ -86,6 +88,12 @@ public class MovementMacro extends Macro {
         int eventKey = Keyboard.getEventKey();
         if (!Keyboard.getEventKeyState()) {
             if (KeyBindUtils.isKeybindActive(DankClientConfig.movementMacroKeybind, eventKey)) {
+                if (enabled) {
+                    MovementMacroWebhook.sendWebhook(getMovementMacroData());
+                    session.crates = calculateCratesTowardsGoal(12);
+                    session.fortune = CustomScoreboard.getPickaxeFortune() - session.fortune;
+                    MovementMacroRecapLogger.INSTANCE.addSession(session);
+                }
                 switchEnabled();
                 ModUtils.sendMessage((enabled ? "Enabled" : "Disabled") + " Movement Macro");
             }
@@ -97,6 +105,10 @@ public class MovementMacro extends Macro {
                     ModUtils.sendMessage("Invalid block!");
                 }
             }
+            if (KeyBindUtils.isKeybindActive(DankClientConfig.movementMacroPause, eventKey)) {
+                if (state == MovementMacroState.PAUSED) unpause();
+                else pause();
+            }
         }
     }
 
@@ -106,11 +118,8 @@ public class MovementMacro extends Macro {
         index = -1;
         timeUntilReset = 0;
         resetMineTimestamp = 0;
-        startedTimestamp = System.currentTimeMillis();
-        initialFortune = CustomScoreboard.getPickaxeFortune();
-        moneyGained = BigDecimal.ZERO;
-        moneySpent = BigDecimal.ZERO;
-        randomMoneyGained = BigDecimal.ZERO;
+        session = new MovementRecap();
+        session.start = System.currentTimeMillis();
         cratesMined.clear();
         KeyBinding.setKeyBindState(DankClient.mc.gameSettings.keyBindForward.getKeyCode(), false);
         if (DankClientConfig.movementMacroUngrabMouse) {
@@ -155,6 +164,16 @@ public class MovementMacro extends Macro {
         }
     }
 
+    public void pause() {
+        state = MovementMacroState.PAUSED;
+        state.forced = true;
+        KeyBinding.setKeyBindState(DankClient.mc.gameSettings.keyBindForward.getKeyCode(), false);
+    }
+
+    public void unpause() {
+        state = MovementMacroState.FLY;
+        state.forced = false;
+    }
 
     @SubscribeEvent
     public void onRenderWorld(RenderWorldLastEvent event) {
@@ -202,6 +221,11 @@ public class MovementMacro extends Macro {
         if (activeList == null) return;
         if (activeList.corners.isEmpty()) return;
 
+        if (state == MovementMacroState.PAUSED) {
+            if (!state.forced) unpause();
+            return;
+        }
+
         int nextIndex = activeList.getNextIndex(index);
 
         if (!DankClientConfig.movementMacroUnpressForwardsOnCornerTurn) {
@@ -246,7 +270,7 @@ public class MovementMacro extends Macro {
         if (!INSTANCE.enabled) return;
         if (DankClient.mc.player == null) return;
 
-        moneyGained = moneyGained.add(money);
+        session.moneyGained = session.moneyGained.add(money);
     }
 
     public static void rankupMoneySpent(BigDecimal money) {
@@ -254,7 +278,7 @@ public class MovementMacro extends Macro {
         if (!INSTANCE.enabled) return;
         if (DankClient.mc.player == null) return;
 
-        moneySpent = moneySpent.add(money);
+        session.moneySpent = session.moneySpent.add(money);
     }
 
     public static void randomMoneyGained(BigDecimal money) {
@@ -262,7 +286,7 @@ public class MovementMacro extends Macro {
         if (!INSTANCE.enabled) return;
         if (DankClient.mc.player == null) return;
 
-        randomMoneyGained = randomMoneyGained.add(money);
+        session.randomMoneyGained = session.randomMoneyGained.add(money);
     }
 
     public static List<String> getMovementMacroData() {
@@ -271,40 +295,58 @@ public class MovementMacro extends Macro {
         if (!DankClientConfig.movementMacro) return lines;
         if (!INSTANCE.enabled) return lines;
 
+        session.duration = System.currentTimeMillis() - session.start;
+
         lines.add("Movement Macro State: " + state);
         lines.add("Index: " + index);
         lines.add("Time Until Reset Mine: " + StringUtils.millisecondFormatTime(timeUntilReset - (System.currentTimeMillis() - resetMineTimestamp)));
 
         if (DankClientConfig.movementMacroCrateProfitTracker) {
-            long totalValue = 0;
-            for (Map.Entry<String, Integer> entry : cratesMined.entrySet()) {
-                totalValue += (long) Math.pow(4, Arrays.asList(crateTypes).indexOf(entry.getKey())) * entry.getValue();
-            }
+            long totalCrates = INSTANCE.calculateCratesTotal();
 
             int index = 0;
             for (String crateType : crateTypes) {
                 if (cratesMined.containsKey(crateType)) {
-                    lines.add(crateType + "§r§f: " + cratesMined.get(crateType) + " (" + Math.round(Math.pow(4, index) * cratesMined.get(crateType) * 10000f / totalValue) / 100f + "%)");
+                    lines.add(crateType + "§r§f: " + cratesMined.get(crateType) + " (" + Math.round(Math.pow(4, index) * cratesMined.get(crateType) * 10000f / totalCrates) / 100f + "%)");
                 }
                 index++;
             }
 
-            long goalValue = (long) Math.pow(4, DankClientConfig.movementMacroCalculateProgressToCrate);
-            lines.add(Math.round((double) totalValue / goalValue * 1000d) / 1000d + " " + crateTypes[DankClientConfig.movementMacroCalculateProgressToCrate]);
+            double crates = INSTANCE.calculateCratesTowardsGoal(totalCrates, DankClientConfig.movementMacroCalculateProgressToCrate);
+            lines.add(crates + " " + crateTypes[DankClientConfig.movementMacroCalculateProgressToCrate]);
         }
-        lines.add("Fortune Gained: " + (CustomScoreboard.getPickaxeFortune() - initialFortune));
-        lines.add("Uptime: " + StringUtils.millisecondFormatTime(System.currentTimeMillis() - startedTimestamp));
-        if (!moneyGained.equals(BigDecimal.ZERO)) {
-            lines.add("Money Gained: " + StringUtils.truncateNumber(moneyGained.toString()));
+        lines.add("Fortune Gained: " + (CustomScoreboard.getPickaxeFortune() - session.fortune));
+        lines.add("Uptime: " + StringUtils.millisecondFormatTime(session.duration));
+        lines.add("Uptime Today: " + StringUtils.millisecondFormatTime(session.duration + MovementMacroRecapLogger.INSTANCE.total.duration));
+        if (!session.moneyGained.equals(BigDecimal.ZERO)) {
+            lines.add("Money Gained: " + StringUtils.truncateNumber(session.moneyGained.toString()));
         }
-        if (!randomMoneyGained.equals(BigDecimal.ZERO)) {
-            lines.add("Random Money Gained: " + StringUtils.truncateNumber(randomMoneyGained.toString()));
+        if (!session.randomMoneyGained.equals(BigDecimal.ZERO)) {
+            lines.add("Random Money Gained: " + StringUtils.truncateNumber(session.randomMoneyGained.toString()));
         }
-        if (!moneySpent.equals(BigDecimal.ZERO)) {
-            lines.add("Auto Rankup Money Spent: " + StringUtils.truncateNumber(moneySpent.toString()));
+        if (!session.moneySpent.equals(BigDecimal.ZERO)) {
+            lines.add("Auto Rankup Money Spent: " + StringUtils.truncateNumber(session.moneySpent.toString()));
         }
 
         return lines;
+    }
+
+    private long calculateCratesTotal() {
+        long result = 0;
+        for (Map.Entry<String, Integer> entry : cratesMined.entrySet()) {
+            result += (long) Math.pow(4, Arrays.asList(crateTypes).indexOf(entry.getKey())) * entry.getValue();
+        }
+        return result;
+    }
+
+    private double calculateCratesTowardsGoal(int crateType) {
+        long total = calculateCratesTotal();
+        return calculateCratesTowardsGoal(total, crateType);
+    }
+
+    private double calculateCratesTowardsGoal(long total, int crateType) {
+        long goal = (long) Math.pow(4, crateType);
+        return Math.round((double) total / goal * 1000d) / 1000d;
     }
 
     public static BlockPos addBlockToPath(BlockPos blockPos) {
