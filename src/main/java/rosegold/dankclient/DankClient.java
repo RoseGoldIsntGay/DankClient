@@ -134,6 +134,8 @@ public class DankClient {
             exception.printStackTrace();
             movementMacroIssue = true;
         }
+
+        MovementMacroRecapLogger.acquireInstance();
     }
 
     private void onLogin() {

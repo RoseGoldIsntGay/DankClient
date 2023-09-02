@@ -18,30 +18,29 @@ public class StringUtils {
 
         return String.format("%02d:%02d:%02d", hour, minute, second);
     }
-
     public static String truncateNumber(String string) {
         if (string.length() < 4) return string;
 
-        String leadingDigits = string.substring(0, (string.length() - 1) % 3 + 1);
-        String suffix = moneySuffixes[(string.length() - 1) / 3];
+        int suffixIndex = ((string.length() - 1) / 3);
+        int leadingAmount = ((string.length() - 1) % 3) + 1;
+        int decimalAmount = Math.min(string.length() - leadingAmount, 3);
+        String leadingDigits = string.substring(0, leadingAmount);
+        String decimalDigits = trimZeroesRight(string.substring(leadingAmount, leadingAmount + decimalAmount));
+        if (decimalDigits == null) return leadingDigits + moneySuffixes[suffixIndex];
+        return leadingDigits +
+                '.' +
+                decimalDigits +
+                moneySuffixes[suffixIndex]; // apparently this is compiled to a StringBuilder.
+        // see: https://stackoverflow.com/questions/1532461/stringbuilder-vs-string-concatenation-in-tostring-in-java
+    }
 
-        if (string.length() % 3 == 0) {
-            return leadingDigits + suffix;
-        }
-
-        char[] decimalDigits = string.substring((string.length() - 1) % 3 + 1, 3).toCharArray();
-        StringBuilder decimalDigitsTrimmed = new StringBuilder();
-
-        for (char ch : decimalDigits) {
-            if (ch == '0') break;
-            decimalDigitsTrimmed.append(ch);
-        }
-
-        if (decimalDigitsTrimmed.length() == 0) {
-            return leadingDigits + suffix;
-        }
-
-        return leadingDigits + "." + decimalDigitsTrimmed + suffix;
+    // if all zeroes returns null instead of empty string
+    public static String trimZeroesRight(String string) {
+        int index;
+        for (index = string.length() - 1; index >= 0 && string.charAt(index) == '0'; index--);
+        if (index == string.length() - 1) return string;
+        if (index == -1) { return null; } // keep this in mind...
+        return string.substring(0, index + 1);
     }
 
     public static BigDecimal truncatedToBigDecimal(double decimal, String suffix) {

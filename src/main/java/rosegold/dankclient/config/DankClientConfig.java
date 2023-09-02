@@ -73,6 +73,14 @@ public class DankClientConfig extends Config {
         )
         public static OneKeyBind movementMacroKeybind = new OneKeyBind(UKeyboard.KEY_R);
 
+        @KeyBind(
+                name = "Pause",
+                category = MINING,
+                subcategory = MOVEMENT_MACRO,
+                size = 2
+        )
+        public static OneKeyBind movementMacroPause = new OneKeyBind(UKeyboard.KEY_P);
+
         @Slider(
                 name = "Rotation Delay",
                 category = MINING,
@@ -532,6 +540,13 @@ public class DankClientConfig extends Config {
                 subcategory = WEBHOOK_FEATURES
         )
         public static String outpostPingGang = "";
+
+        @Switch(
+                name = "Movement Macro Recap",
+                category = WEBHOOK,
+                subcategory = WEBHOOK_FEATURES
+        )
+        public static boolean movementMacroRecap = false;
 
     @Switch(
             name = "Dark Mode",
