@@ -316,8 +316,6 @@ public class MovementMacro extends Macro {
             lines.add(crates + " " + crateTypes[DankClientConfig.movementMacroCalculateProgressToCrate]);
         }
         lines.add("Fortune Gained: " + (CustomScoreboard.getPickaxeFortune() - session.fortune));
-        lines.add("Uptime: " + StringUtils.millisecondFormatTime(session.duration));
-        lines.add("Uptime Today: " + StringUtils.millisecondFormatTime(session.duration + MovementMacroRecapLogger.INSTANCE.total.duration));
         if (!session.moneyGained.equals(BigDecimal.ZERO)) {
             lines.add("Money Gained: " + StringUtils.truncateNumber(session.moneyGained.toString()));
         }
@@ -327,6 +325,8 @@ public class MovementMacro extends Macro {
         if (!session.moneySpent.equals(BigDecimal.ZERO)) {
             lines.add("Auto Rankup Money Spent: " + StringUtils.truncateNumber(session.moneySpent.toString()));
         }
+        lines.add("Uptime: " + StringUtils.millisecondFormatTime(session.duration));
+        lines.add("Uptime Today: " + StringUtils.millisecondFormatTime(session.duration + MovementMacroRecapLogger.INSTANCE.total.duration));
 
         return lines;
     }
