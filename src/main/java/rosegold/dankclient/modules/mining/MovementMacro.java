@@ -120,6 +120,7 @@ public class MovementMacro extends Macro {
         resetMineTimestamp = 0;
         session = new MovementRecap();
         session.start = System.currentTimeMillis();
+        session.fortune = CustomScoreboard.getPickaxeFortune();
         cratesMined.clear();
         KeyBinding.setKeyBindState(DankClient.mc.gameSettings.keyBindForward.getKeyCode(), false);
         if (DankClientConfig.movementMacroUngrabMouse) {
