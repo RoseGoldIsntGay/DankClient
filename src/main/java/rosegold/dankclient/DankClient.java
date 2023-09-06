@@ -14,13 +14,11 @@ import rosegold.dankclient.command.DankClientCommand;
 import rosegold.dankclient.config.DankClientConfig;
 import rosegold.dankclient.events.MillisecondEvent;
 import rosegold.dankclient.modules.dev.CopyNBTData;
-import rosegold.dankclient.modules.dev.PacketLogger;
 import rosegold.dankclient.modules.fishing.AutoFish;
 import rosegold.dankclient.modules.fishing.FishingPuzzleSolver;
 import rosegold.dankclient.modules.mining.AutoClicker;
 import rosegold.dankclient.modules.mining.CancelBlockBreak;
 import rosegold.dankclient.modules.mining.MovementMacro;
-import rosegold.dankclient.modules.movement.InventoryWalk;
 import rosegold.dankclient.modules.qol.*;
 import rosegold.dankclient.modules.render.CustomScoreboard;
 import rosegold.dankclient.modules.render.PoseidonLayerESP;
@@ -72,7 +70,6 @@ public class DankClient {
         this.modules = new ArrayList<>(Arrays.asList(
                 this,
                 new CancelBlockBreak(),
-                new PacketLogger(),
                 new FishingPuzzleSolver(),
                 new CopyNBTData(),
                 new ChatFilters(),
@@ -83,8 +80,7 @@ public class DankClient {
                 new LocationUtils(),
                 new CustomScoreboard(),
                 new OutpostPing(),
-                new Failsafe(),
-                new InventoryWalk()
+                new Failsafe()
         ));
 
         this.modules.addAll(macros);

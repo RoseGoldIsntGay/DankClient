@@ -27,7 +27,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class InventoryButtons {
-    private final Pattern PET_NAME_LEVEL_REGEX = Pattern.compile("([\\w -+]+) Pet \\(Level (\\d+)\\)");
+    private final Pattern PET_NAME_LEVEL_REGEX = Pattern.compile("([\\w \\-+]+) Pet \\(Level (\\d+)\\)");
 
     @SubscribeEvent
     public void onGuiRender(ButtonsDrawnEvent event) {

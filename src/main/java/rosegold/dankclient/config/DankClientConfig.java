@@ -30,7 +30,6 @@ public class DankClientConfig extends Config {
     private transient static final String CANCEL_BLOCK_BREAK = "Cancel Block Break";
     private transient static final String AUTO_CLICKER = "Auto Clicker";
     private transient static final String CUSTOM_ANIMATIONS = "Custom Animations";
-    private transient static final String PACKET_LOGGER = "Packet Logger";
     private transient static final String FISHING_PUZZLE_SOLVER = "Fishing Puzzle Solver";
     private transient static final String COPY_NBT_DATA = "Copy NBT Data";
     private transient static final String AUTO_FISH = "Auto Fish";
@@ -219,20 +218,6 @@ public class DankClientConfig extends Config {
                 min = -2f, max = 1f
         )
         public static float customSwingSpeed = 0;
-
-    @Switch(
-            name = "Packet Logger",
-            category = DEV,
-            subcategory = PACKET_LOGGER
-    )
-    public static boolean packetLogger = false;
-
-        @Switch(
-                name = "Sent Packets",
-                category = DEV,
-                subcategory = PACKET_LOGGER
-        )
-        public static boolean packetLoggerSentPackets = false;
 
     @Switch(
             name = "Fishing Puzzle Solver",
@@ -554,13 +539,6 @@ public class DankClientConfig extends Config {
             subcategory = DARK_MODE
     )
     public static boolean darkMode = false;
-
-    @Switch(
-            name = "Inventory Walk",
-            category = MOVEMENT,
-            subcategory = INVENTORY_WALK
-    )
-    public static boolean inventoryWalk = false;
 
     public DankClientConfig() {
         super(new Mod(DankClient.NAME, ModType.UTIL_QOL), DankClient.MODID + ".json");

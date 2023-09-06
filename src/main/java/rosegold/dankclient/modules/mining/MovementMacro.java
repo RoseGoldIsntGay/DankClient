@@ -56,7 +56,7 @@ public class MovementMacro extends Macro {
     private static long timeUntilReset;
     private static MovementRecap session = new MovementRecap();
     private final Pattern RESET_MINE_TIME_REGEX = Pattern.compile("You must wait (?:(\\d)m )?(?:(\\d{1,2})s )?to reset mine again.");
-    private final Pattern CBP_ADDED_COLORED_REGEX = Pattern.compile("§7\\(§b§l/CBP§7\\) §aAdded: §7x(\\d+) ([§\\w]+)§d-§fCrate");
+    private final Pattern CBP_ADDED_COLORED_REGEX = Pattern.compile("§7\\(§b§l/CBP§7\\) §aAdded: §7x(\\d+) ([§\\w-]+)§d-§fCrate");
     private static final HashMap<String, Integer> cratesMined = new HashMap<>();
     private static final String[] crateTypes = {
             "§bCommon",

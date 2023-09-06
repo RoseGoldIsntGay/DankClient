@@ -20,8 +20,6 @@ public class MovementMacroWebhook {
         if (!DankClientConfig.movementMacroRecap) return;
         if (DankClientConfig.webhookURL.isEmpty()) return;
 
-        if (!DankClientConfig.discordId.isEmpty()) webhook.content = "<@" + DankClientConfig.discordId + ">";
-
         webhook.embeds.clear();
         WebhookUtils.Embed embed = new WebhookUtils.Embed(16711680, "Recap", "", "");
         data.forEach(line -> embed.description += StringUtils.removeFormatting(line) + '\n');

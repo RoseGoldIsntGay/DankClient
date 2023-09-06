@@ -4,6 +4,7 @@ import net.minecraft.network.play.client.CPacketPlayerDigging;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.RayTraceResult;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.InputEvent;
 import org.lwjgl.input.Keyboard;
@@ -40,18 +41,11 @@ public class AutoClicker extends Macro {
         if (!enabled) return;
         if (DankClient.mc.player == null) return;
         if (System.currentTimeMillis() - timestamp < DankClientConfig.autoClickerMillisecondDelay) return;
-        timestamp = System.currentTimeMillis();
 
-        if (DankClient.mc.objectMouseOver != null) {
-            switch (DankClient.mc.objectMouseOver.typeOfHit) {
-                case MISS:
-                    DankClient.mc.player.swingArm(EnumHand.MAIN_HAND);
-                    break;
-                case BLOCK:
-                    DankClient.mc.player.swingArm(EnumHand.MAIN_HAND);
-                    leftClickBlock(DankClient.mc.objectMouseOver.getBlockPos(), DankClient.mc.objectMouseOver.sideHit);
-                    break;
-            }
+        if (DankClient.mc.objectMouseOver != null && DankClient.mc.objectMouseOver.typeOfHit == RayTraceResult.Type.BLOCK) {
+            timestamp = System.currentTimeMillis();
+            DankClient.mc.player.swingArm(EnumHand.MAIN_HAND);
+            leftClickBlock(DankClient.mc.objectMouseOver.getBlockPos(), DankClient.mc.objectMouseOver.sideHit);
         }
     }
 

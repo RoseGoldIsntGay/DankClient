@@ -46,6 +46,10 @@ public class WebhookUtils {
             this.text = text;
             this.icon_url = icon_url;
         }
+
+        public EmbedFooter(String text) {
+            this.text = text;
+        }
     }
 
     public static class Embed {
@@ -64,6 +68,14 @@ public class WebhookUtils {
             this.title = title;
             this.url = url;
             this.description = description;
+        }
+
+        public Embed(int color, String title, String url, String description, EmbedFooter embedFooter) {
+            this.color = color;
+            this.title = title;
+            this.url = url;
+            this.description = description;
+            this.footer = embedFooter;
         }
     }
 
