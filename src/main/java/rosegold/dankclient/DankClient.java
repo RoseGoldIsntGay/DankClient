@@ -111,7 +111,10 @@ public class DankClient {
         Duration initialDelay = Duration.between(now, now);
         long initialDelaySeconds = initialDelay.getSeconds();
 
-        Executors.newScheduledThreadPool(1).scheduleAtFixedRate(() -> MinecraftForge.EVENT_BUS.post(new MillisecondEvent()), initialDelaySeconds, 1, TimeUnit.MILLISECONDS);
+        Executors
+                .newScheduledThreadPool(1)
+                .scheduleAtFixedRate(
+                        () -> MinecraftForge.EVENT_BUS.post(new MillisecondEvent()), initialDelaySeconds, 1, TimeUnit.MILLISECONDS);
     }
 
     @SubscribeEvent
