@@ -73,14 +73,8 @@ public class Failsafe {
             SPacketPlayerPosLook packetPlayerPosLook = (SPacketPlayerPosLook) event.packet;
             // dont trigger failsafe on lagback
             if (DankClient.mc.player.posY == packetPlayerPosLook.getY()) return;
-            boolean hadRunningMacros = false;
 
-            for (Macro macro : DankClient.macros) {
-                if (macro.isEnabled()) {
-                    hadRunningMacros = true;
-                    macro.stop();
-                }
-            }
+            boolean hadRunningMacros = triggerFailsafe(FailsafeType.TELEPORT);
 
             if (hadRunningMacros) {
                 ModUtils.sendMessage("Failsafe!!!!! You were either teleported or your looking angles were changed!");
@@ -107,35 +101,10 @@ public class Failsafe {
             if (!playersLeft.isEmpty()) {
                 Multithreading.schedule(() -> {
                     for (String playerName : playersLeft) {
-                        JsonObject playerOnlineData = getJson("https://gumtune.net/api/dank/staff/" + playerName).getAsJsonObject();
-                        if (playerOnlineData.has("online")) {
-                            boolean online = playerOnlineData.get("online").getAsBoolean();
-                            long lastLogoutTimestamp = playerOnlineData.get("last_online").getAsLong();
-
-                            ModUtils.sendMessage("online: " + online + " last_online: " + lastLogoutTimestamp + " last_online raw: " + playerOnlineData.get("last_online").getAsString());
-
-                            ModUtils.sendMessage(playerName + " last logged out " + (System.currentTimeMillis() / 1000 - lastLogoutTimestamp) + " seconds ago");
-                            if (online && System.currentTimeMillis() / 1000 - lastLogoutTimestamp > 10) {
-                                ModUtils.sendMessage(playerName + " has turned on vanish because the bot did not detect them leaving and their last logout was more than 10 seconds ago");
-
-                                boolean hadRunningMacros = false;
-
-                                for (Macro macro : DankClient.macros) {
-                                    if (macro.isEnabled()) {
-                                        hadRunningMacros = true;
-                                        macro.stop();
-                                    }
-                                }
-
-                                if (hadRunningMacros) {
-                                    ModUtils.sendMessage("Failsafe!!!!! " + playerName + " went into vanish!!!");
-                                    sendWebhook(FailsafeType.VANISH,
-                                            new WebhookUtils.Field("Player Vanished", playerName, true)
-                                    );
-                                }
-                            }
-                        } else {
-                            ModUtils.sendMessage("Somehow player " + playerName + " was not registered in the database! check if the bot or api are down");
+                        if (playerVanished(playerName) && triggerFailsafe(FailsafeType.VANISH)) {
+                            sendWebhook(FailsafeType.VANISH,
+                                    new WebhookUtils.Field("Player Vanished", playerName, true)
+                            );
                         }
                     }
                 }, 5, TimeUnit.SECONDS);
@@ -143,6 +112,33 @@ public class Failsafe {
         }
 
         playersOnline = currentPlayers;
+    }
+
+    private boolean playerVanished(String name) {
+        JsonObject playerOnlineData = getJson("https://gumtune.net/api/dank/staff/" + name).getAsJsonObject();
+
+        if (!playerOnlineData.has("online")) {
+            ModUtils.sendMessage("Somehow player " + name + " was not registered in the database! check if the bot or api are down");
+            return false;
+        }
+
+        boolean online = playerOnlineData.get("online").getAsBoolean();
+        long lastLogoutTimestamp = playerOnlineData.get("last_online").getAsLong();
+
+        return online && System.currentTimeMillis() / 1000 - lastLogoutTimestamp > 10;
+    }
+
+    private boolean triggerFailsafe(FailsafeType type) {
+        boolean hadRunningMacros = false;
+
+        for (Macro macro : DankClient.macros) {
+            if (macro.isEnabled()) {
+                hadRunningMacros = true;
+                macro.stop();
+            }
+        }
+
+        return hadRunningMacros;
     }
 
     private JsonElement getJson(String uri) {
