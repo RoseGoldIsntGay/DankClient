@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
 
 public class ChatFilters {
     private final Pattern MONEY_REGEX = Pattern.compile("\\$([\\d,]+)\\.?\\d*");
-    private final Pattern MINUTE_RECAP_REGEX = Pattern.compile("\\(Mining\\) You've earned \\$([\\d,]+\\.?\\d*)(\\w+), ([\\d,]+\\.?\\d*) tokens, ([\\d,]+) Crates and ([\\d,]+) Keys from ([\\d,]+) blocks");
+    private final Pattern MINUTE_RECAP_REGEX = Pattern.compile("\\(Mining\\) You've earned \\$([\\d,]+\\.?\\d*)(\\w+), ([\\d,]+\\.?\\d*) tokens, ([\\d,]+) Crates and ([\\d,]+) Keys from ([\\d,]+) blocks with (\\d+) swings");
 
     @SubscribeEvent
     public void onChatReceived(ClientChatReceivedEvent event) {
@@ -73,8 +73,9 @@ public class ChatFilters {
             String crates = minuteRecapMatcher.group(4);
             String keys = minuteRecapMatcher.group(5);
             String blocks = minuteRecapMatcher.group(6);
+            String swings = minuteRecapMatcher.group(7);
 
-            MovementMacro.minuteRecap(money, tokens, crates, keys, blocks);
+            MovementMacro.minuteRecap(money, tokens, crates, keys, blocks, swings);
         }
 
         if (message.contains("Dankest")) {

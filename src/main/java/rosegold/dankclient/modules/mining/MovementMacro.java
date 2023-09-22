@@ -5,6 +5,9 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.network.play.client.CPacketPlayerDigging;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.text.ChatType;
@@ -54,6 +57,8 @@ public class MovementMacro extends Macro {
     private long lastRotatedTimestamp;
     private static long resetMineTimestamp;
     private static long timeUntilReset;
+    private static long lastReportTimestamp;
+    private static int breakPacketsSent = 0;
     private static MovementRecap session = new MovementRecap();
     private final Pattern RESET_MINE_TIME_REGEX = Pattern.compile("You must wait (?:(\\d)m )?(?:(\\d{1,2})s )?to reset mine again.");
     private final Pattern CBP_ADDED_COLORED_REGEX = Pattern.compile("§7\\(§b§l/CBP§7\\) §aAdded: §7x(\\d+) ([§\\w-]+)§d-§fCrate");
@@ -222,6 +227,12 @@ public class MovementMacro extends Macro {
         if (activeList == null) return;
         if (activeList.corners.isEmpty()) return;
 
+        if (DankClient.mc.objectMouseOver != null && DankClient.mc.objectMouseOver.typeOfHit == RayTraceResult.Type.BLOCK) {
+            breakPacketsSent++;
+            DankClient.mc.player.swingArm(EnumHand.MAIN_HAND);
+            leftClickBlock(DankClient.mc.objectMouseOver.getBlockPos(), DankClient.mc.objectMouseOver.sideHit);
+        }
+
         if (state == MovementMacroState.PAUSED) {
             if (!state.forced) unpause();
             return;
@@ -266,12 +277,15 @@ public class MovementMacro extends Macro {
         }
     }
 
-    public static void minuteRecap(BigDecimal money, String tokens, String crates, String keys, String blocks) {
+    public static void minuteRecap(BigDecimal money, String tokens, String crates, String keys, String blocks, String swings) {
         if (!DankClientConfig.movementMacro) return;
         if (!INSTANCE.enabled) return;
         if (DankClient.mc.player == null) return;
 
         session.moneyGained = session.moneyGained.add(money);
+        session.swings = session.swings + Integer.parseInt(swings);
+        session.reports++;
+        lastReportTimestamp = System.currentTimeMillis();
     }
 
     public static void rankupMoneySpent(BigDecimal money) {
@@ -316,20 +330,30 @@ public class MovementMacro extends Macro {
             double crates = INSTANCE.calculateCratesTowardsGoal(totalCrates, DankClientConfig.movementMacroCalculateProgressToCrate);
             lines.add(crates + " " + crateTypes[DankClientConfig.movementMacroCalculateProgressToCrate]);
         }
+        lines.add("Break Packets Per Minute: " + Math.round((float) breakPacketsSent / (System.currentTimeMillis() - session.start) * 1000 * 60));
+        lines.add("Swings Per Minute: " + Math.round((float) session.swings / (lastReportTimestamp - session.start) * 1000 * 60));
         lines.add("Fortune Gained: " + (CustomScoreboard.getPickaxeFortune() - session.fortune));
         if (!session.moneyGained.equals(BigDecimal.ZERO)) {
-            lines.add("Money Gained: " + StringUtils.truncateNumber(session.moneyGained.toString()));
+            lines.add("$ Gained: " + StringUtils.truncateNumber(session.moneyGained.toString()));
         }
         if (!session.randomMoneyGained.equals(BigDecimal.ZERO)) {
-            lines.add("Random Money Gained: " + StringUtils.truncateNumber(session.randomMoneyGained.toString()));
+            lines.add("RM Gained: " + StringUtils.truncateNumber(session.randomMoneyGained.toString()));
         }
         if (!session.moneySpent.equals(BigDecimal.ZERO)) {
-            lines.add("Auto Rankup Money Spent: " + StringUtils.truncateNumber(session.moneySpent.toString()));
+            lines.add("AR $ Spent: " + StringUtils.truncateNumber(session.moneySpent.toString()));
         }
         lines.add("Uptime: " + StringUtils.millisecondFormatTime(session.duration));
         lines.add("Uptime Today: " + StringUtils.millisecondFormatTime(session.duration + MovementMacroRecapLogger.INSTANCE.total.duration));
 
         return lines;
+    }
+
+    private void leftClickBlock(BlockPos blockPos, EnumFacing enumFacing) {
+        DankClient.mc.player.connection.sendPacket(new CPacketPlayerDigging(
+                CPacketPlayerDigging.Action.START_DESTROY_BLOCK,
+                blockPos,
+                enumFacing
+        ));
     }
 
     private long calculateCratesTotal() {

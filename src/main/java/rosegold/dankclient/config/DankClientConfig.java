@@ -28,7 +28,6 @@ public class DankClientConfig extends Config {
     private transient static final String QOL = "QoL";
 
     private transient static final String CANCEL_BLOCK_BREAK = "Cancel Block Break";
-    private transient static final String AUTO_CLICKER = "Auto Clicker";
     private transient static final String CUSTOM_ANIMATIONS = "Custom Animations";
     private transient static final String FISHING_PUZZLE_SOLVER = "Fishing Puzzle Solver";
     private transient static final String COPY_NBT_DATA = "Copy NBT Data";
@@ -172,29 +171,6 @@ public class DankClientConfig extends Config {
             subcategory = CANCEL_BLOCK_BREAK
     )
     public static boolean cancelBlockBreak = false;
-
-    @Switch(
-            name = "Auto Clicker",
-            category = MINING,
-            subcategory = AUTO_CLICKER
-    )
-    public static boolean autoClicker = false;
-
-        @KeyBind(
-                name = "Keybind",
-                category = MINING,
-                subcategory = AUTO_CLICKER,
-                size = 2
-        )
-        public static OneKeyBind autoClickerKeybind = new OneKeyBind(UKeyboard.KEY_F);
-
-        @Slider(
-                name = "Auto Clicker Millisecond Delay",
-                category = MINING,
-                subcategory = AUTO_CLICKER,
-                min = 50, max = 200
-        )
-        public static int autoClickerMillisecondDelay = 110;
 
     @Switch(
             name = "Custom Animations",
@@ -513,11 +489,18 @@ public class DankClientConfig extends Config {
         public static boolean outpostPing = false;
 
         @Switch(
-                name = "Macro Failsafe",
+                name = "Macro Teleport Failsafe",
                 category = WEBHOOK,
                 subcategory = WEBHOOK_FEATURES
         )
-        public static boolean macroFailsafe = false;
+        public static boolean macroTeleportFailsafe = false;
+
+        @Switch(
+                name = "Macro Vanish Failsafe",
+                category = WEBHOOK,
+                subcategory = WEBHOOK_FEATURES
+        )
+        public static boolean macroVanishFailsafe = false;
 
         @Text(
                 name = "Gang Name",
@@ -542,7 +525,6 @@ public class DankClientConfig extends Config {
 
     public DankClientConfig() {
         super(new Mod(DankClient.NAME, ModType.UTIL_QOL), DankClient.MODID + ".json");
-        registerKeyBind(autoClickerKeybind, () -> {});
         registerKeyBind(copyNBTDataKeybind, () -> {});
         registerKeyBind(movementMacroKeybind, () -> {});
         registerKeyBind(movementMacroAddCornerKeybind, () -> {});

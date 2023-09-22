@@ -27,7 +27,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class InventoryButtons {
-    private final Pattern PET_NAME_LEVEL_REGEX = Pattern.compile("([\\w \\-+]+) Pet \\(Level (\\d+)\\)");
+    private final Pattern PET_NAME_LEVEL_REGEX = Pattern.compile("([§\\w \\-+]+) Pet §7\\(Level (\\d+)\\)");
+    private final String[] tierZeroPets  = {"§5§lCrate Opener§e§l", "§5§lMaster§e§l",       "§5§lNetherMine§e§l",       "§5§lPortKey§e§l",       "§6§lChampion§e§l",       "§6§lConvoy§e§l",       "§7§lArtifact§e§l",       "§7§lRankup§e§l",       "§8§lDragonEgg§e§l",        "§a§lGem§e§l",      "§a§lInfinite Sell Multi§e§l",       "§a§lMoney§e§l",       "§a§lPersonal Booster§e§l",       "§a§lVote Points§e§l",       "§b§lCrate Doubler§e§l",       "§b§lCrate Finder§e§l",       "§b§lExtraFish§e§l",       "§b§lExtra§a§lMoney§e§l",       "§b§lInfinite Token Multi§e§l",       "§b§lKey Doubler§e§l",       "§b§lKey Finder§e§l",       "§b§lKeyRankup§e§l",       "§b§lLure§e§l",       "§b§lMore§a§lMoney§e§l",       "§b§lPLairRewards§e§l",       "§b§lToken§e§l",       "§b§lVoteRewards§e§l",       "§c§lEmblem§e§l",       "§c§lMine Reset§e§l",       "§c§lPrestige§e§l",        "§d§lLucky §3§lPlinko§e§l",      "§d§lLucky §e§lSlots",           "§d§lMomentum§e§l",       "§d§lRelic§e§l",       "§e§lLucky Block",           "§e§lLucky Block§6§l+§e§l",   "§e§lLucky W§6§lo§e§lF",           "§e§lLucky §c§lAuto-Miner§e§l",       "§e§lLucky §c§lKeys§e§l",       "§e§lLucky §c§lOverDrive§e§l",       "§e§lLuckyDay §c§lRe-Roll§e§l"};
+    private final String[] tierOnePets   = {null,                   "§5§lMaster§6§l+§e§l",  "§5§lNetherMine§6§l+§e§l",  "§5§lPortKey§6§l+§e§l",  "§6§lChampion§c§l+§e§l",  "§6§lConvoy§c§l+§e§l",  "§7§lArtifact§6§l+§e§l",  "§7§lRankup§6§l+§e§l",  "§8§lDragonEgg§c§l+§e§l",  "§a§lGem§6§l+§e§l",  "§a§lInfinite Sell Multi§6§l+§e§l",  "§a§lMoney§6§l+§e§l",  "§a§lPersonal Booster§6§l+§e§l",  "§a§lVote Points§6§l+§e§l",  "§b§lCrate Doubler§6§l+§e§l",  "§b§lCrate Finder§6§l+§e§l",  "§b§lExtraFish§6§l+§e§l",  "§b§lExtra§a§lMoney§6§l+§e§l",  "§b§lInfinite Token Multi§6§l+§e§l",  "§b§lKey Doubler§6§l+§e§l",  "§b§lKey Finder§6§l+§e§l",  "§b§lKeyRankup§6§l+§e§l",  "§b§lLure§6§l+§e§l",  "§b§lMore§a§lMoney§6§l+§e§l",  "§b§lPLairRewards§6§l+§e§l",  "§b§lToken§6§l+§e§l",  "§b§lVoteRewards§6§l+§e§l",  "§c§lEmblem§6§l+§e§l",  "§c§lMine Reset§6§l+§e§l",  "§c§lPrestige§6§l+§e§l",  "§d§lLucky §3§lPlinko§6§l+§e§l",  "§d§lLucky §e§lSlots§6§l+§e§l",  "§d§lMomentum§c§l+§e§l",  "§d§lRelic§6§l+§e§l",  "§e§lLucky Block§c§l+§e§l",  "§e§lLucky Block§c§l++§e§l",  "§e§lLucky W§6§lo§e§lF§6§l+§e§l",  "§e§lLucky §c§lAuto-Miner§6§l+§e§l",  "§e§lLucky §c§lKeys§6§l+§e§l",  "§e§lLucky §c§lOverDrive§6§l+§e§l",  "§e§lLuckyDay §c§lRe-Roll§6§l+§e§l"};
+    private final String[] tierTwoPets   = {null,                   "§5§lMaster§6§l++§e§l", "§5§lNetherMine§6§l++§e§l", "§5§lPortKey§6§l++§e§l", "§6§lChampion§c§l++§e§l", "§6§lConvoy§c§l++§e§l", "§7§lArtifact§6§l++§e§l", "§7§lRankup§6§l++§e§l", "§8§lDragonEgg§c§l++§e§l", "§a§lGem§6§l++§e§l", "§a§lInfinite Sell Multi§6§l++§e§l", "§a§lMoney§6§l++§e§l", "§a§lPersonal Booster§6§l++§e§l", "§a§lVote Points§6§l++§e§l", "§b§lCrate Doubler§6§l++§e§l", "§b§lCrate Finder§6§l++§e§l", "§b§lExtraFish§6§l++§e§l", "§b§lExtra§a§lMoney§6§l++§e§l", "§b§lInfinite Token Multi§6§l++§e§l", "§b§lKey Doubler§6§l++§e§l", "§b§lKey Finder§6§l++§e§l", "§b§lKeyRankup§6§l++§e§l", "§b§lLure§6§l++§e§l", "§b§lMore§a§lMoney§6§l++§e§l", "§b§lPLairRewards§6§l++§e§l", "§b§lToken§6§l++§e§l", "§b§lVoteRewards§6§l++§e§l", "§c§lEmblem§6§l++§e§l", "§c§lMine Reset§6§l++§e§l", "§c§lPrestige§6§l++§e§l", "§d§lLucky §3§lPlinko§6§l++§e§l", "§d§lLucky §e§lSlots§6§l++§e§l", "§d§lMomentum§c§l++§e§l", "§d§lRelic§6§l++§e§l", "§e§lLucky Block§d§l++§e§l", "§e§lLucky Block§d§l+++§e§l", "§e§lLucky W§6§lo§e§lF§6§l++§e§l", "§e§lLucky §c§lAuto-Miner§6§l++§e§l", "§e§lLucky §c§lKeys§6§l++§e§l", "§e§lLucky §c§lOverDrive§6§l++§e§l", "§e§lLuckyDay §c§lRe-Roll§6§l++§e§l"};
 
     @SubscribeEvent
     public void onGuiRender(ButtonsDrawnEvent event) {
@@ -63,8 +66,16 @@ public class InventoryButtons {
             if (screen instanceof GuiChest) {
                 ContainerChest container = (ContainerChest) ((GuiChest) screen).inventorySlots;
                 String containerName = StringUtils.removeFormatting(container.getLowerChestInventory().getDisplayName().getUnformattedText());
-                if (containerName.equals("Pet BackPack")) {
-                    buttonList.add(new GuiButton(400, scaledResolution.getScaledWidth() / 2 - 65, (scaledResolution.getScaledHeight() - 20) / 2 - 125, 130, 20, "Copy Pets To Clipboard"));
+                switch (containerName) {
+                    case "Pets":
+                    case "Pet Combine":
+                    case "Champion Pet Combine":
+                    case "Knight Pet Upgrades":
+                        buttonList.add(new GuiButton(400, scaledResolution.getScaledWidth() / 2 - 65, (scaledResolution.getScaledHeight() - 20) / 2 - 125, 130, 20, "Debug"));
+                        break;
+                    case "Pet BackPack":
+                        buttonList.add(new GuiButton(401, scaledResolution.getScaledWidth() / 2 - 65, (scaledResolution.getScaledHeight() - 20) / 2 - 125, 130, 20, "Copy Pets To Clipboard"));
+                        break;
                 }
             }
 
@@ -89,7 +100,7 @@ public class InventoryButtons {
 
                         for (Slot slot : container.inventorySlots) {
                             if (!slot.getHasStack()) continue;
-                            Matcher matcher = PET_NAME_LEVEL_REGEX.matcher(StringUtils.removeFormatting(slot.getStack().getDisplayName()));
+                            Matcher matcher = PET_NAME_LEVEL_REGEX.matcher(slot.getStack().getDisplayName());
 
                             if (matcher.find()) {
                                 String petName = matcher.group(1);
@@ -103,7 +114,63 @@ public class InventoryButtons {
 
                         StringBuilder stringBuilder = new StringBuilder();
                         for (Tuple<String, Integer> tuple : pets) {
-                            stringBuilder.append(tuple.getFirst()).append(" (Level ").append(tuple.getSecond()).append(")\n");
+                            stringBuilder.append(tuple.getFirst()).append("\n");
+                        }
+
+                        DevUtils.writeToClipboard(stringBuilder.toString(), "Copied Pet List To Clipboard!");
+                    }
+                    break;
+                case 401:
+                    if (screen instanceof GuiChest) {
+                        ContainerChest container = (ContainerChest) ((GuiChest) screen).inventorySlots;
+                        ArrayList<Tuple<String, Integer>> pets = new ArrayList<>();
+
+                        for (Slot slot : container.inventorySlots) {
+                            if (!slot.getHasStack()) continue;
+                            Matcher matcher = PET_NAME_LEVEL_REGEX.matcher(slot.getStack().getDisplayName());
+
+                            if (matcher.find()) {
+                                String petName = matcher.group(1);
+                                String petLevel = matcher.group(2);
+
+                                pets.add(new Tuple<>(petName, Integer.valueOf(petLevel)));
+                            }
+                        }
+
+                        pets.sort(Comparator.comparing(Tuple::getFirst));
+
+                        StringBuilder stringBuilder = new StringBuilder();
+
+                        ArrayList<String> missingPets = new ArrayList<>();
+                        for (int i = 0; i < tierZeroPets.length; i++) {
+                            boolean foundPet = false;
+
+                            for (Tuple<String, Integer> tuple : pets) {
+                                String petName = tuple.getFirst();
+                                int petLevel = tuple.getSecond();
+
+                                if (petName.equals(tierZeroPets[i])) {
+                                    stringBuilder.append(StringUtils.removeFormatting(petName)).append(" (Level ").append(petLevel).append(") (Tier 0)\n");
+                                    foundPet = true;
+                                } else if (petName.equals(tierOnePets[i])) {
+                                    stringBuilder.append(StringUtils.removeFormatting(petName)).append(" (Level ").append(petLevel).append(") (Tier 1)\n");
+                                    foundPet = true;
+                                } else if (petName.equals(tierTwoPets[i])) {
+                                    stringBuilder.append(StringUtils.removeFormatting(petName)).append(" (Level ").append(petLevel).append(") (Tier 2)\n");
+                                    foundPet = true;
+                                }
+                            }
+
+                            if (!foundPet) {
+                                missingPets.add(StringUtils.removeFormatting(tierZeroPets[i]));
+                            }
+                        }
+
+                        if (!missingPets.isEmpty()) {
+                            stringBuilder.append("\nMissing Pets:\n");
+                            for (String petName : missingPets) {
+                                stringBuilder.append(petName).append("\n");
+                            }
                         }
 
                         DevUtils.writeToClipboard(stringBuilder.toString(), "Copied Pet List To Clipboard!");

@@ -16,7 +16,6 @@ import rosegold.dankclient.events.MillisecondEvent;
 import rosegold.dankclient.modules.dev.CopyNBTData;
 import rosegold.dankclient.modules.fishing.AutoFish;
 import rosegold.dankclient.modules.fishing.FishingPuzzleSolver;
-import rosegold.dankclient.modules.mining.AutoClicker;
 import rosegold.dankclient.modules.mining.CancelBlockBreak;
 import rosegold.dankclient.modules.mining.MovementMacro;
 import rosegold.dankclient.modules.qol.*;
@@ -63,7 +62,6 @@ public class DankClient {
     public DankClient() {
         macros = new ArrayList<>(Arrays.asList(
                 new MovementMacro(),
-                new AutoClicker(),
                 new AutoFish()
         ));
 

@@ -19,6 +19,7 @@ import rosegold.dankclient.object.Shader;
 import java.awt.*;
 import java.nio.FloatBuffer;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import static rosegold.dankclient.DankClient.mc;
@@ -319,6 +320,10 @@ public class RenderUtils {
         GlStateManager.depthMask(true);
         GlStateManager.enableDepth();
         GlStateManager.popMatrix();
+    }
+
+    public static void renderEspBlock(BlockPos blockPos) {
+        renderEspBlocks(Collections.singletonList(blockPos));
     }
 
     public static void renderEspBlocks(List<BlockPos> blocks) {

@@ -68,7 +68,7 @@ public class Failsafe {
 
     @SubscribeEvent
     public void onPacketReceived(PacketReceivedEvent event) {
-        if (!DankClientConfig.macroFailsafe) return;
+        if (!DankClientConfig.macroTeleportFailsafe) return;
         if (event.packet instanceof SPacketPlayerPosLook) {
             SPacketPlayerPosLook packetPlayerPosLook = (SPacketPlayerPosLook) event.packet;
             // dont trigger failsafe on lagback
@@ -91,7 +91,7 @@ public class Failsafe {
         if (event.phase == TickEvent.Phase.START) return;
         if (DankClient.mc.player == null) return;
         if (DankClient.mc.player.ticksExisted % 20 != 0) return;
-        if (!DankClientConfig.macroFailsafe) return;
+        if (!DankClientConfig.macroVanishFailsafe) return;
         List<String> currentPlayers = getTabList();
 
         if (playersOnline != null) {
@@ -115,6 +115,13 @@ public class Failsafe {
     }
 
     private boolean playerVanished(String name) {
+        for (String playerName : getTabList()) {
+            if (playerName.equals(name)) {
+                ModUtils.sendMessage("Not checking api for online status as player " + name + " is in TAB");
+                return false;
+            }
+        }
+
         JsonObject playerOnlineData = getJson("https://gumtune.net/api/dank/staff/" + name).getAsJsonObject();
 
         if (!playerOnlineData.has("online")) {
