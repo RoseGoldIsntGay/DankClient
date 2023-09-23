@@ -80,6 +80,14 @@ public class DankClientConfig extends Config {
         public static OneKeyBind movementMacroPause = new OneKeyBind(UKeyboard.KEY_P);
 
         @Slider(
+                name = "Break Delay",
+                category = MINING,
+                subcategory = MOVEMENT_MACRO,
+                min = 50, max = 200
+        )
+        public static int movementMacroBreakDelay = 50;
+
+        @Slider(
                 name = "Rotation Delay",
                 category = MINING,
                 subcategory = MOVEMENT_MACRO,

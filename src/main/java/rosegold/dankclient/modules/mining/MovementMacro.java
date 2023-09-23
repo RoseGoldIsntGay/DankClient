@@ -20,6 +20,7 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 import rosegold.dankclient.DankClient;
 import rosegold.dankclient.config.DankClientConfig;
+import rosegold.dankclient.events.MillisecondEvent;
 import rosegold.dankclient.modules.qol.MovementMacroRecapLogger;
 import rosegold.dankclient.modules.render.CustomScoreboard;
 import rosegold.dankclient.modules.webhook.MovementMacroWebhook;
@@ -59,6 +60,7 @@ public class MovementMacro extends Macro {
     private static long timeUntilReset;
     private static long lastReportTimestamp;
     private static int breakPacketsSent = 0;
+    private long lastBreakSent;
     private static MovementRecap session = new MovementRecap();
     private final Pattern RESET_MINE_TIME_REGEX = Pattern.compile("You must wait (?:(\\d)m )?(?:(\\d{1,2})s )?to reset mine again.");
     private final Pattern CBP_ADDED_COLORED_REGEX = Pattern.compile("§7\\(§b§l/CBP§7\\) §aAdded: §7x(\\d+) ([§\\w-]+)§d-§fCrate");
@@ -127,6 +129,7 @@ public class MovementMacro extends Macro {
         session.start = System.currentTimeMillis();
         session.fortune = CustomScoreboard.getPickaxeFortune();
         cratesMined.clear();
+        breakPacketsSent = 0;
         KeyBinding.setKeyBindState(DankClient.mc.gameSettings.keyBindForward.getKeyCode(), false);
         if (DankClientConfig.movementMacroUngrabMouse) {
             KeyBindUtils.mouseUnGrabbed(enabled);
@@ -218,6 +221,22 @@ public class MovementMacro extends Macro {
     }
 
     @SubscribeEvent
+    public void onMillisecond(MillisecondEvent event) {
+        if (!DankClientConfig.movementMacro) return;
+        if (!enabled) return;
+        if (DankClient.mc.player == null) return;
+
+        if (System.currentTimeMillis() - lastBreakSent > DankClientConfig.movementMacroBreakDelay) {
+            if (DankClient.mc.objectMouseOver != null && DankClient.mc.objectMouseOver.typeOfHit == RayTraceResult.Type.BLOCK) {
+                breakPacketsSent++;
+                lastBreakSent = System.currentTimeMillis();
+                DankClient.mc.player.swingArm(EnumHand.MAIN_HAND);
+                leftClickBlock(DankClient.mc.objectMouseOver.getBlockPos(), DankClient.mc.objectMouseOver.sideHit);
+            }
+        }
+    }
+
+    @SubscribeEvent
     public void onTick(TickEvent.ClientTickEvent event) {
         if (!DankClientConfig.movementMacro) return;
         if (!enabled) return;
@@ -226,12 +245,6 @@ public class MovementMacro extends Macro {
         CornerList activeList = getActiveList();
         if (activeList == null) return;
         if (activeList.corners.isEmpty()) return;
-
-        if (DankClient.mc.objectMouseOver != null && DankClient.mc.objectMouseOver.typeOfHit == RayTraceResult.Type.BLOCK) {
-            breakPacketsSent++;
-            DankClient.mc.player.swingArm(EnumHand.MAIN_HAND);
-            leftClickBlock(DankClient.mc.objectMouseOver.getBlockPos(), DankClient.mc.objectMouseOver.sideHit);
-        }
 
         if (state == MovementMacroState.PAUSED) {
             if (!state.forced) unpause();
@@ -354,6 +367,7 @@ public class MovementMacro extends Macro {
                 blockPos,
                 enumFacing
         ));
+        DankClient.mc.world.setBlockToAir(blockPos);
     }
 
     private long calculateCratesTotal() {
