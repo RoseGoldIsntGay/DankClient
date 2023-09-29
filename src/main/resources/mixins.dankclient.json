@@ -21,6 +21,7 @@
   "client": [
     "BlockRendererDispatcherMixin",
     "GuiIngameMixin",
+    "RenderGlobalMixin",
     "RenderLivingBaseMixin",
     "accessors.IEntityPlayerSP",
     "accessors.IRenderManager"

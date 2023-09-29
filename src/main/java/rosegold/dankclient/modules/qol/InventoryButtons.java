@@ -20,9 +20,7 @@ import rosegold.dankclient.events.ButtonsDrawnEvent;
 import rosegold.dankclient.utils.DevUtils;
 import rosegold.dankclient.utils.StringUtils;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -137,11 +135,15 @@ public class InventoryButtons {
                             }
                         }
 
-                        pets.sort(Comparator.comparing(Tuple::getFirst));
+                        HashMap<Integer, ArrayList<Tuple<String, Integer>>> sortedPets = new HashMap<Integer, ArrayList<Tuple<String, Integer>>>() {{
+                            put(-1, new ArrayList<>());
+                            put(0, new ArrayList<>());
+                            put(1, new ArrayList<>());
+                            put(2, new ArrayList<>());
+                        }};
 
                         StringBuilder stringBuilder = new StringBuilder();
 
-                        ArrayList<String> missingPets = new ArrayList<>();
                         for (int i = 0; i < tierZeroPets.length; i++) {
                             boolean foundPet = false;
 
@@ -150,27 +152,42 @@ public class InventoryButtons {
                                 int petLevel = tuple.getSecond();
 
                                 if (petName.equals(tierZeroPets[i])) {
-                                    stringBuilder.append(StringUtils.removeFormatting(petName)).append(" (Level ").append(petLevel).append(") (Tier 0)\n");
+                                    sortedPets.get(0).add(new Tuple<>(StringUtils.removeFormatting(petName), petLevel));
                                     foundPet = true;
                                 } else if (petName.equals(tierOnePets[i])) {
-                                    stringBuilder.append(StringUtils.removeFormatting(petName)).append(" (Level ").append(petLevel).append(") (Tier 1)\n");
+                                    sortedPets.get(1).add(new Tuple<>(StringUtils.removeFormatting(petName), petLevel));
                                     foundPet = true;
                                 } else if (petName.equals(tierTwoPets[i])) {
-                                    stringBuilder.append(StringUtils.removeFormatting(petName)).append(" (Level ").append(petLevel).append(") (Tier 2)\n");
+                                    sortedPets.get(2).add(new Tuple<>(StringUtils.removeFormatting(petName), petLevel));
                                     foundPet = true;
                                 }
                             }
 
                             if (!foundPet) {
-                                missingPets.add(StringUtils.removeFormatting(tierZeroPets[i]));
+                                sortedPets.get(-1).add(new Tuple<>(StringUtils.removeFormatting(tierZeroPets[i]), -1));
                             }
                         }
 
-                        if (!missingPets.isEmpty()) {
-                            stringBuilder.append("\nMissing Pets:\n");
-                            for (String petName : missingPets) {
-                                stringBuilder.append(petName).append("\n");
-                            }
+                        sortedPets.get(2).sort((o1, o2) -> o2.getSecond().compareTo(o1.getSecond()));
+                        for (Tuple<String, Integer> tuple : sortedPets.get(2)) {
+                            stringBuilder.append(tuple.getFirst()).append(" (Level ").append(tuple.getSecond()).append(") (Tier 2)\n");
+                        }
+
+                        sortedPets.get(1).sort((o1, o2) -> o2.getSecond().compareTo(o1.getSecond()));
+                        for (Tuple<String, Integer> tuple : sortedPets.get(1)) {
+                            stringBuilder.append(tuple.getFirst()).append(" (Level ").append(tuple.getSecond()).append(") (Tier 1)\n");
+                        }
+
+                        sortedPets.get(0).sort((o1, o2) -> o2.getSecond().compareTo(o1.getSecond()));
+                        for (Tuple<String, Integer> tuple : sortedPets.get(0)) {
+                            stringBuilder.append(tuple.getFirst()).append(" (Level ").append(tuple.getSecond()).append(") (Tier 0)\n");
+                        }
+
+                        stringBuilder.append("\nMissing Pets:\n");
+
+                        sortedPets.get(-1).sort(Comparator.comparing(Tuple::getFirst));
+                        for (Tuple<String, Integer> tuple : sortedPets.get(-1)) {
+                            stringBuilder.append(tuple.getFirst()).append("\n");
                         }
 
                         DevUtils.writeToClipboard(stringBuilder.toString(), "Copied Pet List To Clipboard!");

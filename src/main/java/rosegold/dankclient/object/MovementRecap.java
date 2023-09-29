@@ -12,9 +12,11 @@ public class MovementRecap {
     public BigDecimal randomMoneyGained = new BigDecimal(0);
     public int swings = 0;
     public int reports = 0;
+    public double tokens = 0;
+    public int blocks = 0;
 
     public MovementRecap(long startTimestamp, long duration, double crates, int fortune,
-                         BigDecimal moneyGained, BigDecimal moneySpent, BigDecimal randomMoneyGained, int swings, int reports) {
+                         BigDecimal moneyGained, BigDecimal moneySpent, BigDecimal randomMoneyGained, int swings, int reports, double tokens, int blocks) {
         this.start = startTimestamp;
         this.duration = duration;
         this.crates = crates;
@@ -24,6 +26,8 @@ public class MovementRecap {
         this.randomMoneyGained = randomMoneyGained;
         this.swings = swings;
         this.reports = reports;
+        this.tokens = tokens;
+        this.blocks = blocks;
     }
 
     public MovementRecap() {}
@@ -38,13 +42,17 @@ public class MovementRecap {
                 this.moneySpent.add(other.moneySpent),
                 this.randomMoneyGained.add(other.randomMoneyGained),
                 this.swings + other.swings,
-                this.reports + other.reports
+                this.reports + other.reports,
+                this.tokens + other.tokens,
+                this.blocks + other.blocks
         );
     }
 
     @Override
     public String toString() {
         return "start: " + start + " duration: " + duration + " crates: " + crates + " fortune: " + fortune +
-                " moneyGained: " + moneyGained.toString() + " moneySpent: " + moneySpent.toString() + " randomMoneyGained: " + randomMoneyGained + " swings: " + swings + " reports: " + reports;
+                " moneyGained: " + moneyGained.toString() + " moneySpent: " + moneySpent.toString() +
+                " randomMoneyGained: " + randomMoneyGained + " swings: " + swings + " reports: " + reports +
+                " tokens: " + tokens + " blocks: " + blocks;
     }
 }

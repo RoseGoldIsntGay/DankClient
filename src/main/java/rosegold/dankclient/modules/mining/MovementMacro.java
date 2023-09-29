@@ -296,8 +296,10 @@ public class MovementMacro extends Macro {
         if (DankClient.mc.player == null) return;
 
         session.moneyGained = session.moneyGained.add(money);
-        session.swings = session.swings + Integer.parseInt(swings);
+        session.swings += Integer.parseInt(swings);
         session.reports++;
+        session.tokens += Double.parseDouble(tokens.replaceAll(",", ""));
+        session.blocks += Integer.parseInt(blocks.replaceAll(",", ""));
         lastReportTimestamp = System.currentTimeMillis();
     }
 
@@ -343,8 +345,22 @@ public class MovementMacro extends Macro {
             double crates = INSTANCE.calculateCratesTowardsGoal(totalCrates, DankClientConfig.movementMacroCalculateProgressToCrate);
             lines.add(crates + " " + crateTypes[DankClientConfig.movementMacroCalculateProgressToCrate]);
         }
+        lines.add("Uptime: " + StringUtils.millisecondFormatTime(session.duration));
+        lines.add("Uptime Today: " + StringUtils.millisecondFormatTime(session.duration + MovementMacroRecapLogger.INSTANCE.total.duration));
+
+        return lines;
+    }
+
+    public static List<String> getMiningData() {
+        List<String> lines = new ArrayList<>();
+
+        if (!DankClientConfig.movementMacro) return lines;
+        if (!INSTANCE.enabled) return lines;
+
+        lines.add("Blocks Mined: " + StringUtils.truncateNumber(String.valueOf(session.blocks)));
         lines.add("Break Packets Per Minute: " + Math.round((float) breakPacketsSent / (System.currentTimeMillis() - session.start) * 1000 * 60));
         lines.add("Swings Per Minute: " + Math.round((float) session.swings / (lastReportTimestamp - session.start) * 1000 * 60));
+        lines.add("Tokens Per Minute: " + StringUtils.truncateNumber(String.valueOf(Math.round(session.tokens / (lastReportTimestamp - session.start) * 1000 * 60))));
         lines.add("Fortune Gained: " + (CustomScoreboard.getPickaxeFortune() - session.fortune));
         if (!session.moneyGained.equals(BigDecimal.ZERO)) {
             lines.add("$ Gained: " + StringUtils.truncateNumber(session.moneyGained.toString()));
@@ -355,8 +371,6 @@ public class MovementMacro extends Macro {
         if (!session.moneySpent.equals(BigDecimal.ZERO)) {
             lines.add("AR $ Spent: " + StringUtils.truncateNumber(session.moneySpent.toString()));
         }
-        lines.add("Uptime: " + StringUtils.millisecondFormatTime(session.duration));
-        lines.add("Uptime Today: " + StringUtils.millisecondFormatTime(session.duration + MovementMacroRecapLogger.INSTANCE.total.duration));
 
         return lines;
     }

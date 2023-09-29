@@ -17,6 +17,7 @@ import rosegold.dankclient.modules.dev.CopyNBTData;
 import rosegold.dankclient.modules.fishing.AutoFish;
 import rosegold.dankclient.modules.fishing.FishingPuzzleSolver;
 import rosegold.dankclient.modules.mining.CancelBlockBreak;
+import rosegold.dankclient.modules.mining.CrateLuckTracker;
 import rosegold.dankclient.modules.mining.MovementMacro;
 import rosegold.dankclient.modules.qol.*;
 import rosegold.dankclient.modules.render.CustomScoreboard;
@@ -78,7 +79,8 @@ public class DankClient {
                 new LocationUtils(),
                 new CustomScoreboard(),
                 new OutpostPing(),
-                new Failsafe()
+                new Failsafe(),
+                new CrateLuckTracker()
         ));
 
         this.modules.addAll(macros);
@@ -133,6 +135,7 @@ public class DankClient {
         }
 
         MovementMacroRecapLogger.acquireInstance();
+        CrateLuckTracker.loadConfig();
     }
 
     private void onLogin() {

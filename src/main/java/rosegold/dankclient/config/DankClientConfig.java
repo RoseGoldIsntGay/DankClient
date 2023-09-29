@@ -11,6 +11,7 @@ import cc.polyfrost.oneconfig.config.data.PageLocation;
 import cc.polyfrost.oneconfig.libs.universal.UKeyboard;
 import rosegold.dankclient.DankClient;
 import rosegold.dankclient.config.pages.MovementMacroRoutes;
+import rosegold.dankclient.hud.MiningHud;
 import rosegold.dankclient.hud.MovementMacroHud;
 import rosegold.dankclient.hud.PoseidonMinimapHud;
 import rosegold.dankclient.hud.ScoreboardHud;
@@ -127,7 +128,7 @@ public class DankClientConfig extends Config {
         public static boolean movementMacroAutoResetMine = false;
 
         @Switch(
-                name = "Unpress Forwards On Corner Turn",
+                name = "Press Forwards On Corner Turn",
                 category = MINING,
                 subcategory = MOVEMENT_MACRO
         )
@@ -172,6 +173,14 @@ public class DankClientConfig extends Config {
                 subcategory = MOVEMENT_MACRO
         )
         public MovementMacroHud movementMacroHud = new MovementMacroHud();
+
+        @SuppressWarnings("unused")
+        @HUD(
+                name = "Mining Hud",
+                category = MINING,
+                subcategory = MOVEMENT_MACRO
+        )
+        public MiningHud miningHud = new MiningHud();
 
     @Switch(
             name = "Cancel Block Break",

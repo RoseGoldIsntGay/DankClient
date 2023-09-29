@@ -23,15 +23,20 @@ public class StringUtils {
 
         int suffixIndex = ((string.length() - 1) / 3);
         int leadingAmount = ((string.length() - 1) % 3) + 1;
-        int decimalAmount = Math.min(string.length() - leadingAmount, 3);
+        int decimalAmount = 3 - leadingAmount;
         String leadingDigits = string.substring(0, leadingAmount);
         String decimalDigits = trimZeroesRight(string.substring(leadingAmount, leadingAmount + decimalAmount));
         if (decimalDigits == null) return leadingDigits + moneySuffixes[suffixIndex];
-        return leadingDigits +
+
+        return decimalAmount == 0 ? (
+                leadingDigits + moneySuffixes[suffixIndex]
+        ) : (
+                leadingDigits +
                 '.' +
                 decimalDigits +
-                moneySuffixes[suffixIndex]; // apparently this is compiled to a StringBuilder.
-        // see: https://stackoverflow.com/questions/1532461/stringbuilder-vs-string-concatenation-in-tostring-in-java
+                moneySuffixes[suffixIndex] // apparently this is compiled to a StringBuilder.
+                // see: https://stackoverflow.com/questions/1532461/stringbuilder-vs-string-concatenation-in-tostring-in-java
+        );
     }
 
     // if all zeroes returns null instead of empty string
