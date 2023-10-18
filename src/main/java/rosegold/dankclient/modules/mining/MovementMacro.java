@@ -224,6 +224,8 @@ public class MovementMacro extends Macro {
     public void onMillisecond(MillisecondEvent event) {
         if (!DankClientConfig.movementMacro) return;
         if (!enabled) return;
+        if (state == MovementMacroState.PAUSED) return;
+        if (DankClient.mc.currentScreen != null) return;
         if (DankClient.mc.player == null) return;
 
         if (System.currentTimeMillis() - lastBreakSent > DankClientConfig.movementMacroBreakDelay) {
